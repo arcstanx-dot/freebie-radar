@@ -1,4 +1,4 @@
-# 📡 FreebieRadar · 白嫖雷达——发现你能领取的免费权益，追踪每一次福利变化
+# 📡 Radar Live · FreebieRadar 白嫖雷达——发现你能领取的免费权益，追踪每一次福利变化
 
 <!-- badges: add after first GitHub/PyPI release, e.g.
 [![CI](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml/badge.svg)](https://github.com/arcstanx-dot/freebie-radar/actions)
@@ -13,12 +13,15 @@
 - **自动发现**：扫描官方福利，识别新增 / 过期 / 绑卡 / 地区要求
 - **智能清单**：按个人条件匹配，生成领取步骤与官方入口
 - **离线金库**：本地加密管理已领权益，追踪有效期 / 续期 / 闲置回收
+- **今日雷达**：签到 / 保活 / 抢额度一页直达，第一次配好、之后每天一下
 
 已实现：40 条核验条目（2026-12-17 复核）、CLI / Agent Skill / MCP / GitHub Action 每日实时核验、本地加密金库。未实现的功能不会写在这里冒充。
 
 **全网官方免费额度，一张清单扫完。** AI API 额度、云服务免费档、数据库、开发工具、免费域名、证书——哪些不用绑卡、需要绑定什么、哪些快截止、哪些要保活，一条命令看清，生成你自己的领取清单，已领的存进本地加密金库。
 
 **Every official free tier worth claiming, in one checklist.** AI API credits, cloud free tiers, databases, dev tools, free domains and certificates — card and binding requirements, deadlines and keepalive rules labelled, claimed credentials kept in a local encrypted vault.
+
+![Real dashboard](assets/dashboard.png)
 
 ![Real terminal output](assets/terminal.png)
 
@@ -27,7 +30,10 @@
 ```bash
 pip install freebie-radar                 # 1. 安装（零依赖，Python ≥ 3.10）
 freebie-radar expiring --within 30        # 2. 先看快截止的，别错过
-freebie-radar plan --has email,github > my-plan.md   # 3. 按你有的绑定生成领取清单
+freebie-radar wizard                      # 3. 交互向导：回答绑定条件生成清单
+freebie-radar setup                       # 4. 首次配置：绑定条件+已领入金库+每日直达清单
+freebie-radar today                       # 5. 今日雷达：签到/保活/抢额度一页直达
+freebie-radar serve                       # 6. Radar Live 仪表盘 http://127.0.0.1:8765
 ```
 
 | 类别 Category | 条目 | 类别 Category | 条目 |
@@ -86,7 +92,7 @@ Free tiers are everywhere; so are the traps — "free" that needs a card, projec
 
 - ❌ 不自动注册账号、不绕验证码、不多账号薅羊毛
 - ❌ 不假身份、不刷量、不代填个人信息
-- ✅ 领取动作由你本人在官方页面完成
+- ✅ 领取/签到/保活点击由你本人在官方页面完成；保活自动化仅限官方 API 健康读（你自己的 key）
 - ✅ 每条福利只链官方页面，额度以官方为准
 
 This tool only discovers, verifies and organises official public offers. It never auto-registers accounts, bypasses captchas, farms multiple accounts, uses fake identities, or fills in personal information. You claim each offer yourself on the official page.
@@ -106,8 +112,29 @@ PYTHONPATH=src python3 -m freebie_radar check                 # 核验官方链�
 PYTHONPATH=src python3 -m freebie_radar check --offline       # 离线只验数据
 PYTHONPATH=src python3 -m freebie_radar plan --owned deepgram,supabase > my-plan.md
 freebie-radar list --has email,github        # 只看你绑定条件够得着的
-freebie-radar update --snapshot snapshot.json --write-snapshot snapshot.json  # 联网核链接+截止+diff 报告
+freebie-radar update --snapshot snapshot.json --write-snapshot snapshot.json --events events.jsonl  # 核链接+diff+事件日志
+freebie-radar diary --events events.jsonl     # 当日雷达日记（新增/临期/过期/精选/明日关注）
+freebie-radar weekly --events events.jsonl    # 数据周报
+freebie-radar export --format rss --out feed.xml  # JSON/CSV/RSS 导出供引用
+freebie-radar share --kind no-card            # 免绑卡精选推广帖草稿（真实数据）
+freebie-radar serve --port 8765               # Radar Live 仪表盘 + API
+freebie-radar setup --has email,github --owned manus,qdrant  # 首次配置入金库+直达清单
+freebie-radar today                           # 今日签到/保活/临期/抢额度一页
+freebie-radar keepalive                       # 官方 API 健康检查保活（你自己的 key）；无端点只提醒
+freebie-radar plan --pure                     # 极致白嫖模式：只留明确免绑卡/无预充值/无自动续费超额/核验未过期
 ```
+
+## Radar Live 仪表盘 / Dashboard
+
+`freebie-radar serve` 启动本地服务（标准库零依赖）：**今日雷达区块置顶**——今日签到、周期保活、抢额度窗口、7 天内截止四列直达官方页；雷达扫描动画首屏、卡片交错入场、数字滚动、临期脉冲、悬停浮起光晕、时间线滑入、背景粒子/网格微动，`prefers-reduced-motion` 时自动关闭动画。搜索（按 `/` 聚焦、`Esc` 清空）、类别筛选、免绑卡与**极致白嫖模式**开关、绑定条件勾选生成清单、空/加载状态、移动端适配。API：`/api/offers`、`/api/plan`、`/api/expiring`、`/api/today`、`/api/stats`、`/api/events`，参数校验失败返回错误 JSON，带缓存头与请求日志。清单按资格评分排序，每条标注推荐理由、保活节奏与抢额度窗口。
+
+## 今日雷达：签到 / 保活 / 抢额度
+
+每条福利结构化标注 `keepalive`（`daily-checkin` 每日签到 / `weekly-ping` 每周保活 / `monthly-login` 每月活动 / `expiry-only` 只看到期 / `none` / `unknown` 未核实不猜）与 `grab`（`limited-time` 限时 / `limited-quota` 名额 / `first-come-first-served` 先到先得 / `none` / `unknown`，带时间窗说明）。`setup` 第一次配好绑定条件与已领金库、生成每日直达清单；之后 `today` 一页看清今日签到、周期保活、金库到期、临期与抢额度窗口，点开官方页本人一下。`keepalive` 只对带官方健康检查端点的金库条目用你自己的 key 发轻量 API 读（如 Qdrant `GET /collections`，入金库时 `--health-url` 填你的集群端点），无端点的只提醒——**不自动登录签到、不抢购机器人、不绕验证码**。
+
+## 实时日记与通报 / Diary & alerts
+
+`update --events events.jsonl` 把新增/移除/条件变化追加进本地事件日志；`diary` 生成当日雷达日记，无变化如实写无变化。GitHub Action 每日生成 diary 存 artifact，7 天内截止自动开 issue 通报。
 
 ## 实时更新 / Staying current
 
