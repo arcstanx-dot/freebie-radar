@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freebie-radar"
+version = "0.1.0"
+description = "Discover official free tiers, API credits and perks, and build your own claim checklist. No auto-registration, no captcha bypass, no multi-account farming."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "arcstanx-dot" }]
+keywords = ["free-tier", "api-credits", "developer-tools", "cli", "mcp", "agent-skill"]
+
+[project.scripts]
+freebie-radar = "freebie_radar.cli:main"
+freebie-radar-mcp = "freebie_radar.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/arcstanx-dot/freebie-radar"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+freebie_radar = ["data/*.json"]
+
+[project.optional-dependencies]
+vault = ["cryptography"]
