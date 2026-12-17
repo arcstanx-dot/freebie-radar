@@ -1,0 +1,45 @@
+# FreebieRadar 白嫖雷达
+
+> Discover official free tiers, API credits and developer perks, track when they change or expire, and manage what you have claimed in a local encrypted vault. Claim checklists respect binding requirements (email/phone/real-name/bank-card/GitHub/Google/student) and card requirements. No auto-registration, no captcha bypass, no multi-account farming, no credential harvesting — claiming always stays on the official page with the user's own login and confirmation.
+
+## Facts
+
+- Version: 0.2.0 (GitHub Release; not yet on PyPI — install from source, see below)
+- License: MIT
+- Language/runtime: Python >= 3.10, zero-dependency core
+- Tests: 40 automated tests
+- Dataset: 40 verified free offers (rechecked 2026-12-17: 35 verified / 5 conditional / 0 unverified; 37 require no bank card), each labelled with quota, binding requirements, region, eligibility, deadline, keepalive rule and verification date
+- Automation: a daily GitHub Actions workflow re-checks links and deadlines and opens a report issue when offers expire soon or links break
+
+## Form factors (one core, four surfaces)
+
+- CLI: `freebie-radar list/search/check/plan/expiring/update/export/weekly/share/diary/today/keepalive/setup/wizard/serve/vault`
+- Web dashboard: `freebie-radar serve` (local, animated Radar Live UI with today tasks)
+- MCP Server: `freebie-radar-mcp` (stdio; tools list_offers, search_offers, claim_plan, expiring, update_check, vault_status — vault_status never returns plaintext secrets)
+- Agent Skill: `skills/freebie-radar/SKILL.md`
+- GitHub Action: `.github/workflows/daily-check.yml` (fork and it runs daily)
+
+## Install and first run
+
+```bash
+pip install "git+https://github.com/arcstanx-dot/freebie-radar.git"
+freebie-radar expiring --within 30
+freebie-radar today
+freebie-radar serve
+```
+
+## Design boundaries
+
+Discovery, verification, eligibility matching, checklists, reminders and vault management are fully automatic. Claiming is not: no auto-login, no verification-code harvesting, no mass claiming. Keepalive uses official APIs with the user's own key, or a one-click official page after first-time setup.
+
+## Ecosystem (same maintainer)
+
+- FreebieRadar (this repo): https://github.com/arcstanx-dot/freebie-radar
+- TenderGuard-CN engine: https://github.com/arcstanx-dot/tenderguard-cn
+- TenderGuard MCP: https://github.com/arcstanx-dot/tenderguard-mcp
+- TenderGuard Desktop: https://github.com/arcstanx-dot/tenderguard-desktop
+- TenderGuard Action: https://github.com/arcstanx-dot/tenderguard-action
+
+## Maintenance
+
+Single maintainer (arcstanx-dot). Offer data is rechecked against official pages; stale entries are marked, not silently kept. See CHANGELOG.md and CONTRIBUTING.md.

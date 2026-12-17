@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0-dev — 2026-12-17 (unreleased, automation maxed within red lines)
+## 0.2.0 — 2026-12-17
 - Keepalive/check-in/grab system: structured `keepalive` (daily-checkin/
   weekly-ping/monthly-login/expiry-only/none/unknown) + `grab`
   (limited-time/limited-quota/first-come-first-served/none/unknown + window)

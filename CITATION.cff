@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "FreebieRadar"
+abstract: "Discover and verify official free tiers and API credits; local encrypted vault and claim checklists."
+type: software
+authors:
+  - name: "arcstanx-dot"
+repository-code: "https://github.com/arcstanx-dot/freebie-radar"
+url: "https://github.com/arcstanx-dot/freebie-radar"
+license: MIT
+version: "0.2.0"
+date-released: "2026-12-17"
+keywords:
+  - "free-tier"
+  - "api-credits"
+  - "developer-tools"
+  - "cli"
+  - "mcp"
+  - "agent-skill"

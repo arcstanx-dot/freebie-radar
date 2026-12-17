@@ -1,12 +1,9 @@
 # 📡 Radar Live · FreebieRadar 白嫖雷达——发现你能领取的免费权益，追踪每一次福利变化
 
-<!-- badges: add after first GitHub/PyPI release, e.g.
-[![CI](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml/badge.svg)](https://github.com/arcstanx-dot/freebie-radar/actions)
-[![PyPI](https://img.shields.io/pypi/v/freebie-radar)](https://pypi.org/project/freebie-radar/)
+[![Daily freebie check](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml/badge.svg)](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
--->
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)
+![Tests](https://img.shields.io/badge/tests-40%20passed-brightgreen)
 
 **Discover free benefits. Track changes. Manage them locally.**
 
@@ -16,6 +13,15 @@
 - **今日雷达**：签到 / 保活 / 抢额度一页直达，第一次配好、之后每天一下
 
 已实现：40 条核验条目（2026-12-17 复核）、CLI / Agent Skill / MCP / GitHub Action 每日实时核验、本地加密金库。未实现的功能不会写在这里冒充。
+
+| 项目事实 At a glance | |
+| --- | --- |
+| 版本 Version | 0.2.0（GitHub Release；源码安装，PyPI 待发布） |
+| 数据 Dataset | 40 条核验权益（35 verified / 5 conditional，37 条免绑卡，2026-12-17 复核） |
+| 测试 Tests | 40 个自动化测试；每日 Action 自动核链接/截止 |
+| 形态 Surfaces | CLI + Web 仪表盘 + MCP Server + Agent Skill + GitHub Action |
+| 边界 Boundaries | 不自动注册/不绕验证码/不收验证码批量领取；领取保留本人官方页确认 |
+| 机器可读摘要 | [`llms.txt`](llms.txt) · [`codemeta.json`](codemeta.json) · [`CITATION.cff`](CITATION.cff) |
 
 **全网官方免费额度，一张清单扫完。** AI API 额度、云服务免费档、数据库、开发工具、免费域名、证书——哪些不用绑卡、需要绑定什么、哪些快截止、哪些要保活，一条命令看清，生成你自己的领取清单，已领的存进本地加密金库。
 
@@ -28,7 +34,7 @@
 ## 快速开始 / Quick start
 
 ```bash
-pip install freebie-radar                 # 1. 安装（零依赖，Python ≥ 3.10）
+pip install "git+https://github.com/arcstanx-dot/freebie-radar.git"  # 1. 安装（尚未上 PyPI，源码安装；零依赖，Python ≥ 3.10）
 freebie-radar expiring --within 30        # 2. 先看快截止的，别错过
 freebie-radar wizard                      # 3. 交互向导：回答绑定条件生成清单
 freebie-radar setup                       # 4. 首次配置：绑定条件+已领入金库+每日直达清单
@@ -51,7 +57,7 @@ freebie-radar serve                       # 6. Radar Live 仪表盘 http://127.0
 
 | 形态 Form | 接入方式 | 适合 |
 |---|---|---|
-| **CLI 独立软件** | `pip install freebie-radar` → `freebie-radar list/plan/expiring/update/vault` | 自己终端里查、生成清单 |
+| **CLI 独立软件** | 源码安装（见快速开始）→ `freebie-radar list/plan/expiring/update/vault` | 自己终端里查、生成清单 |
 | **Agent Skill** | 把 [skills/freebie-radar/SKILL.md](skills/freebie-radar/SKILL.md) 放进你的 agent 技能目录 | 让 AI agent 按规则全自动盘点、提醒临期/保活 |
 | **MCP Server** | `freebie-radar-mcp`（stdio，零依赖），配置见下 | Claude / Codex 等 MCP 宿主直接调工具 |
 | **GitHub Action 每日实时** | 仓库自带 `.github/workflows/daily-check.yml`，fork 即跑 | 每天自动核链接/截止，失败开 issue |
@@ -145,7 +151,7 @@ freebie-radar plan --pure                     # 极致白嫖模式：只留明�
 领到的 API key 等凭证存本地加密文件，密码你自设、绝不上传、绝不进仓库（`.gitignore` 已排除）：
 
 ```bash
-pip install "freebie-radar[vault]"   # 可选：cryptography Fernet；不装则用标准库 PBKDF2+HMAC 方案（文件头如实标注）
+pip install "freebie-radar[vault] @ git+https://github.com/arcstanx-dot/freebie-radar.git"   # 可选：cryptography Fernet；不装则用标准库 PBKDF2+HMAC 方案（文件头如实标注）
 freebie-radar vault add --name Deepgram --offer-id deepgram --expiry 2027-01-01 --keepalive-by 2026-12-24
 freebie-radar vault list             # 盘点已领额度（密钥打码）
 freebie-radar vault expiry --within 30   # 到期/保活提醒
