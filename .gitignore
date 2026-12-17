@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+*.egg-info/
+# local vault - never commit
+vault.json
+*.vault.json
+.freebie-radar/
+snapshot.json
+update-report.md
+events.jsonl
+diary-*.md
