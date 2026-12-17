@@ -29,7 +29,18 @@ CLI: `freebie-radar` (pip install freebie-radar; vault crypto extra:
 3. **Health / changes:** `freebie-radar update --snapshot snapshot.json`
    then `--write-snapshot snapshot.json` to refresh the baseline.
    Report dead links, expired and changed entries honestly.
-4. **Vault inventory (agent-managed, local):**
+4. **Daily radar (第一次配好、之后每天一下):**
+   - First run: `freebie-radar setup` (bindings + owned offers into the
+     vault + daily direct-links page).
+   - Every day: `freebie-radar today` — check-in / periodic keepalive /
+     vault dues / expiring / grab windows, one page of official links.
+     The user clicks check-in/grab themselves; never auto-login.
+   - `freebie-radar keepalive` — official-API health reads with the
+     user's own vault key (e.g. Qdrant collections); remind-only for
+     entries without an official endpoint.
+   - Pure mode: `freebie-radar plan --pure` — only documented no-card,
+     no-prepay, no auto-renew/overage, verified, unexpired offers.
+5. **Vault inventory (agent-managed, local):**
    - After the user claims something and stores the key themselves:
      `freebie-radar vault add --name X --offer-id ID --expiry YYYY-MM-DD --keepalive-by YYYY-MM-DD`
    - `freebie-radar vault list` — masked inventory of claimed quotas.
