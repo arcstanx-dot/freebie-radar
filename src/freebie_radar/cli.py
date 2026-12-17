@@ -1,0 +1,255 @@
+"""freebie-radar CLI: list / search / check / plan / expiring."""
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .core import (
+    append_events, build_plan, check_url, diary_report, diff_offers,
+    expiring_offers, export_offers, filter_offers, load_offers, read_events,
+    search_offers, share_post, update_report, weekly_report,
+)
+
+
+def _print_offers(offers) -> None:
+    if not offers:
+        print("No offers match.")
+        return
+    for o in offers:
+        card = "card" if o["card_required"] else "no-card"
+        deadline = f" until {o['deadline']}" if o["deadline"] else ""
+        print(f"[{o['category']}] {o['name']} — {o['allowance']} ({card}, {o['status']}{deadline}; requires: {','.join(o['requires'])})")
+        print(f"    {o['url']}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="freebie-radar",
+        description="Discover official free tiers/credits/perks and build your own claim plan. "
+                    "Never auto-registers accounts; you claim on the official page.",
+        epilog="示例: freebie-radar wizard | freebie-radar serve | "
+               "freebie-radar plan --has email,github | freebie-radar export --format rss --out feed.xml | "
+               "freebie-radar diary --events events.jsonl",
+    )
+    parser.add_argument("--data", help="path to offers.json")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_list = sub.add_parser("list", help="list offers, optionally by category")
+    p_list.add_argument("--category")
+    p_list.add_argument("--no-card", action="store_true")
+    p_list.add_argument("--status", choices=["verified", "conditional", "unverified"])
+    p_list.add_argument("--has", default="", help="bindings you have, e.g. email,github,phone")
+
+    p_search = sub.add_parser("search", help="search by keyword")
+    p_search.add_argument("keyword")
+
+    p_check = sub.add_parser("check", help="check official links are reachable")
+    p_check.add_argument("--offline", action="store_true", help="skip network checks")
+    p_check.add_argument("--category")
+
+    p_plan = sub.add_parser("plan", help="generate a markdown claim checklist")
+    p_plan.add_argument("--has-card", action="store_true")
+    p_plan.add_argument("--owned", default="", help="comma-separated offer ids you already have")
+    p_plan.add_argument("--category", action="append", dest="categories")
+    p_plan.add_argument("--has", default="", help="bindings you have, e.g. email,github (filters plan)")
+
+    p_exp = sub.add_parser("expiring", help="offers with deadlines soon")
+    p_exp.add_argument("--within", type=int, default=30)
+
+    p_upd = sub.add_parser("update", help="link/deadline health + diff vs snapshot report")
+    p_upd.add_argument("--offline", action="store_true")
+    p_upd.add_argument("--snapshot", help="previous offers.json to diff against")
+    p_upd.add_argument("--write-snapshot", help="write current offers as snapshot JSON")
+    p_upd.add_argument("--report", help="write report to this file instead of stdout")
+
+    p_vault = sub.add_parser("vault", help="offline encrypted vault of claimed credentials")
+    vsub = p_vault.add_subparsers(dest="vault_command", required=True)
+    v_add = vsub.add_parser("add", help="add/update a claimed credential (secret via prompt/env)")
+    v_add.add_argument("--name", required=True)
+    v_add.add_argument("--offer-id", default="")
+    v_add.add_argument("--allowance", default="")
+    v_add.add_argument("--expiry", default="")
+    v_add.add_argument("--keepalive-by", default="")
+    v_add.add_argument("--note", default="")
+    v_add.add_argument("--path", default="")
+    v_list = vsub.add_parser("list", help="list vault entries (secrets masked)")
+    v_list.add_argument("--path", default="")
+    v_exp = vsub.add_parser("expiry", help="entries expiring / keepalive due soon")
+    v_exp.add_argument("--within", type=int, default=30)
+    v_exp.add_argument("--path", default="")
+
+    p_upd.add_argument("--events", help="append diff events to this JSONL log")
+
+    p_export = sub.add_parser("export", help="export offers as json/csv/rss for reuse")
+    p_export.add_argument("--format", choices=["json", "csv", "rss"], default="json")
+    p_export.add_argument("--out", help="write to file instead of stdout")
+    p_export.add_argument("--category")
+    p_export.add_argument("--no-card", action="store_true")
+
+    p_weekly = sub.add_parser("weekly", help="generate weekly data report markdown")
+    p_weekly.add_argument("--events", default="events.jsonl")
+    p_weekly.add_argument("--out")
+
+    p_diary = sub.add_parser("diary", help="generate today's radar diary markdown")
+    p_diary.add_argument("--events", default="events.jsonl")
+    p_diary.add_argument("--out")
+
+    p_share = sub.add_parser("share", help="generate shareable post draft from real data")
+    p_share.add_argument("--kind", choices=["no-card", "expiring"], default="no-card")
+    p_share.add_argument("--out")
+
+    sub.add_parser("wizard", help="interactive: answer bindings, get your claim plan")
+
+    p_serve = sub.add_parser("serve", help="local web dashboard + API")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8765)
+    p_serve.add_argument("--events", default="events.jsonl")
+
+    args = parser.parse_args(argv)
+    offers = load_offers(args.data)
+
+    if args.command == "list":
+        _print_offers(filter_offers(offers, args.category, args.no_card, args.status,
+                                    has_bindings={x.strip() for x in args.has.split(",") if x.strip()} or None))
+    elif args.command == "search":
+        _print_offers(search_offers(offers, args.keyword))
+    elif args.command == "check":
+        targets = filter_offers(offers, category=args.category)
+        if args.offline:
+            print(f"Offline mode: {len(targets)} offers loaded, schema valid, network checks skipped.")
+            return 0
+        bad = 0
+        for o in targets:
+            ok, detail = check_url(o["url"])
+            print(f"{'OK ' if ok else 'FAIL'} {o['name']} {o['url']} ({detail})")
+            bad += 0 if ok else 1
+        print(f"{len(targets) - bad}/{len(targets)} reachable")
+        return 1 if bad else 0
+    elif args.command == "plan":
+        owned = {s.strip() for s in args.owned.split(",") if s.strip()}
+        print(build_plan(offers, has_card=args.has_card, owned=owned, categories=args.categories,
+                         has_bindings={x.strip() for x in args.has.split(",") if x.strip()} or None))
+    elif args.command == "expiring":
+        rows = expiring_offers(offers, within_days=args.within)
+        if not rows:
+            print(f"Nothing expiring within {args.within} days.")
+        for o in rows:
+            print(f"{o['name']}: deadline {o['deadline']} ({o['days_left']} days left) — {o['url']}")
+    elif args.command == "update":
+        import json
+        from pathlib import Path
+
+        link_results = None
+        if not args.offline:
+            link_results = [(o, check_url(o["url"])) for o in offers]
+        snapshot = None
+        if args.snapshot:
+            snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))["offers"]
+        report = update_report(offers, link_results=link_results, snapshot=snapshot)
+        if args.events and snapshot is not None:
+            n = append_events(args.events, diff_offers(snapshot, offers))
+            print(f"Appended {n} change events to {args.events}")
+        if args.write_snapshot:
+            Path(args.write_snapshot).write_text(
+                json.dumps({"offers": offers}, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.report:
+            Path(args.report).write_text(report, encoding="utf-8")
+            print(f"Report written to {args.report}")
+        else:
+            print(report)
+        if link_results and any(not ok for _, (ok, _) in link_results):
+            return 1
+    elif args.command in ("export", "weekly", "diary", "share"):
+        from pathlib import Path
+        if args.command == "export":
+            text = export_offers(filter_offers(offers, args.category, args.no_card), args.format)
+        elif args.command == "weekly":
+            text = weekly_report(offers, read_events(args.events))
+        elif args.command == "diary":
+            text = diary_report(offers, read_events(args.events))
+        else:
+            text = share_post(offers, args.kind)
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+            print(f"Written to {args.out}")
+        else:
+            print(text)
+    elif args.command == "wizard":
+        return _wizard(offers)
+    elif args.command == "serve":
+        from .web import serve
+        return serve(offers, host=args.host, port=args.port, events_path=args.events)
+    elif args.command == "vault":
+        return _vault(args)
+    return 0
+
+
+_WIZARD_BINDINGS = [("email", "邮箱"), ("phone", "手机"), ("real-name", "实名"),
+                    ("bank-card", "银行卡"), ("github", "GitHub"), ("google", "Google"),
+                    ("student", "学生身份")]
+
+
+def wizard_answers(answers: dict) -> tuple[set, bool]:
+    """Pure wizard logic: {binding: yes/no} -> (bindings, has_card)."""
+    yes = {"y", "yes", "是", "有", "1", "true"}
+    bindings = {k for k, v in answers.items() if str(v).strip().lower() in yes}
+    return bindings, "bank-card" in bindings
+
+
+def _wizard(offers, input_fn=input) -> int:
+    print("📡 白嫖雷达向导：回答你已有的绑定条件（y/n），生成专属领取清单。")
+    answers = {}
+    for key, label in _WIZARD_BINDINGS:
+        try:
+            answers[key] = input_fn(f"你有{label}吗？[y/N] ")
+        except (EOFError, KeyboardInterrupt):
+            print("\n已取消。")
+            return 130
+    bindings, has_card = wizard_answers(answers)
+    print(build_plan(offers, has_card=has_card, has_bindings=bindings or None))
+    print("提示：领取在官方页面本人完成；freebie-radar serve 可开仪表盘。")
+    return 0
+
+
+def _vault(args) -> int:
+    import getpass
+    import os
+    from pathlib import Path
+
+    from .vault import add_entry, default_vault_path, expiring_entries, load_vault, mask
+
+    path = Path(args.path) if args.path else default_vault_path()
+    password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass("Vault password: ")
+    if args.vault_command == "add":
+        secret = os.environ.get("FREEBIE_VAULT_SECRET") or getpass.getpass("Secret (API key): ")
+        entry = {"name": args.name, "offer_id": args.offer_id, "secret": secret,
+                 "allowance": args.allowance, "expiry": args.expiry,
+                 "keepalive_by": args.keepalive_by, "note": args.note}
+        add_entry(path, password, entry)
+        print(f"Saved {args.name} to local vault {path} (encrypted, never uploaded).")
+    elif args.vault_command == "list":
+        entries = load_vault(path, password)
+        if not entries:
+            print("Vault is empty.")
+        for e in entries:
+            print(f"{e['name']} [{e.get('offer_id','')}] {mask(e['secret'])} "
+                  f"allowance={e.get('allowance','')} expiry={e.get('expiry','') or '-'} "
+                  f"keepalive_by={e.get('keepalive_by','') or '-'}")
+    elif args.vault_command == "expiry":
+        rows = expiring_entries(load_vault(path, password), within_days=args.within)
+        if not rows:
+            print(f"Nothing due within {args.within} days.")
+        for e in rows:
+            print(f"{e['name']}: {e['due_kind']} due in {e['days_left']} days")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except FileNotFoundError as exc:
+        print(f"找不到文件: {exc.filename}。检查 --data 路径，或先在仓库根目录运行。", file=sys.stderr)
+        sys.exit(2)
+    except ValueError as exc:
+        print(f"数据/参数有误: {exc}", file=sys.stderr)
+        sys.exit(2)
