@@ -8,7 +8,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "deepgram",
-      "keepalive": "none known",
       "name": "Deepgram",
       "notes": "Speech-to-text API credit.",
       "region": "global",
@@ -18,7 +17,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$100 credit",
@@ -27,7 +34,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "you-com",
-      "keepalive": "credit expiry applies per account",
       "name": "You.com API",
       "notes": "Search API credit.",
       "region": "global",
@@ -37,7 +43,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "credit expiry applies per account"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$50 credit",
@@ -46,7 +60,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "assemblyai",
-      "keepalive": "none known",
       "name": "AssemblyAI",
       "notes": "Speech AI API credit.",
       "region": "global",
@@ -56,7 +69,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "200M free tokens per model, 3 RPM",
@@ -65,7 +86,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "voyage-ai",
-      "keepalive": "rate limit applies",
       "name": "Voyage AI",
       "notes": "Embedding/rerank models.",
       "region": "global",
@@ -75,7 +95,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "rate limit applies"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "100,000 free searches/month",
@@ -84,7 +112,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "keenable",
-      "keepalive": "monthly reset",
       "name": "Keenable",
       "notes": "Search API.",
       "region": "global",
@@ -94,7 +121,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "1,000 calls/month trial tier",
@@ -103,7 +138,6 @@
       "deadline": null,
       "eligibility": "evaluation use only",
       "id": "cohere-trial",
-      "keepalive": "monthly reset",
       "name": "Cohere Trial",
       "notes": "Trial/non-production terms.",
       "region": "global",
@@ -113,7 +147,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free tier on Flash-class models; per-project daily limits shown in AI Studio",
@@ -122,7 +164,6 @@
       "deadline": null,
       "eligibility": "Google account",
       "id": "gemini-api",
-      "keepalive": "limits are per project, not per key",
       "name": "Google Gemini API (AI Studio)",
       "notes": "Free-tier prompts may be used to improve Google products outside EEA/CH/UK; do not send sensitive data.",
       "region": "supported regions",
@@ -132,7 +173,15 @@
       "requires": [
         "google"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "limits are per project, not per key"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Rotating $0/token :free models, 20 req/min, 50 req/day (1,000/day after $10 credits bought)",
@@ -141,7 +190,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "openrouter-free",
-      "keepalive": "models rotate/disappear",
       "name": "OpenRouter :free models",
       "notes": "Check per-model data policy; free endpoints may log prompts.",
       "region": "global",
@@ -151,7 +199,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "models rotate/disappear"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free plan per-model limits (chat models 10 req/min, 100 req/day, 200k tokens/day as of 2026-12-15)",
@@ -160,7 +216,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "groq",
-      "keepalive": "token/min caps apply",
       "name": "Groq",
       "notes": "Model list changes; check console.",
       "region": "global",
@@ -170,7 +225,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "token/min caps apply"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Hosted models free for prototyping, rate-limited (up to ~40 req/min, no credits)",
@@ -179,7 +242,6 @@
       "deadline": null,
       "eligibility": "developer account; phone verification may apply",
       "id": "nvidia-nim",
-      "keepalive": "prototyping only",
       "name": "NVIDIA build.nvidia.com (NIM)",
       "notes": "Production use needs AI Enterprise licence.",
       "region": "global",
@@ -190,7 +252,15 @@
         "email",
         "phone"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "prototyping only"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free Flash models (GLM-4.7-Flash text, GLM-4.6V-Flash vision, CogView/CogVideoX-Flash) per official pricing docs",
@@ -199,7 +269,6 @@
       "deadline": null,
       "eligibility": "mainland account verification likely",
       "id": "zhipu-flash",
-      "keepalive": "429 rate limits apply",
       "name": "智谱 GLM Flash",
       "notes": "Check model ID pricing before swapping models.",
       "region": "China",
@@ -210,7 +279,15 @@
         "phone",
         "real-name"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "429 rate limits apply"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "1M tokens per language/multimodal model, valid 1 year from claim; activity ends 2026-12-31",
@@ -219,7 +296,6 @@
       "deadline": "2026-12-31",
       "eligibility": "Tencent Cloud account / real-name likely",
       "id": "tencent-tokenhub",
-      "keepalive": "activity ends 2026-12-31",
       "name": "腾讯 TokenHub",
       "notes": "Whether unused quota survives activity end is unclear officially.",
       "region": "China",
@@ -230,7 +306,15 @@
         "phone",
         "real-name"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "activity ends 2026-12-31"
+      },
+      "grab": {
+        "kind": "limited-time",
+        "window": "活动截止 2026-12-31，领取后额度有效期 1 年（未用额度活动后是否保留官方未明确）"
+      }
     },
     {
       "allowance": "100 hours AMD GPU Notebook for new AMD developer program registrants; free GPU notebook tiers also documented",
@@ -239,7 +323,6 @@
       "deadline": "2026-12-31",
       "eligibility": "new AMD developer program registration; phone binding; Aliyun account linking",
       "id": "modelscope-amd",
-      "keepalive": "idle auto-shutdown applies",
       "name": "魔搭 ModelScope AMD GPU",
       "notes": "ROCm ecosystem; CUDA-only workloads may not run.",
       "region": "China",
@@ -249,7 +332,15 @@
       "requires": [
         "phone"
       ],
-      "card_requirement": "unknown"
+      "card_requirement": "unknown",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "idle auto-shutdown applies"
+      },
+      "grab": {
+        "kind": "limited-time",
+        "window": "报名截止 2026-12-31 23:59；限新注册 AMD 开发者计划用户"
+      }
     },
     {
       "allowance": "1,000 new-user credits + 300 daily credits",
@@ -258,7 +349,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "manus",
-      "keepalive": "daily credits need daily check-in",
       "name": "Manus",
       "notes": "AI agent product credits.",
       "region": "global",
@@ -268,7 +358,15 @@
       "requires": [
         "google"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "daily-checkin",
+        "note": "daily credits need daily check-in"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "400 credits",
@@ -277,7 +375,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "gamma",
-      "keepalive": "none known",
       "name": "Gamma",
       "notes": "AI presentation credits.",
       "region": "global",
@@ -287,7 +384,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "12 months free for verified students (Pro in US, Plus in 140+ markets)",
@@ -296,7 +401,6 @@
       "deadline": "2026-12-31",
       "eligibility": "college student 18+, SheerID verification, personal Google account",
       "id": "google-ai-student",
-      "keepalive": "auto-charges after month 12 unless cancelled",
       "name": "Google AI Pro/Plus Student",
       "notes": "Payment method required at sign-up. VPN does not create eligibility.",
       "region": "eligible student markets; China not listed",
@@ -307,7 +411,15 @@
         "google",
         "student"
       ],
-      "card_requirement": "card-required"
+      "card_requirement": "card-required",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "auto-charges after month 12 unless cancelled"
+      },
+      "grab": {
+        "kind": "limited-time",
+        "window": "申请截止 2026-12-31；12 个月后自动收费需提前取消"
+      }
     },
     {
       "allowance": "6 months Claude Ultra for qualifying OSS maintainers",
@@ -316,7 +428,6 @@
       "deadline": null,
       "eligibility": "high-bar OSS maintainer criteria; GitHub account 2+ years",
       "id": "claude-oss",
-      "keepalive": "activate within 90 days of gift code",
       "name": "Claude for Open Source",
       "notes": "Rolling review, capped recipients, discretionary.",
       "region": "global (availability varies)",
@@ -326,7 +437,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "unknown"
+      "card_requirement": "unknown",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "activate within 90 days of gift code"
+      },
+      "grab": {
+        "kind": "limited-quota",
+        "window": "滚动审核、名额上限；礼品码 90 天内激活"
+      }
     },
     {
       "allowance": "Copilot Student, GitHub Pro, Codespaces, partner credits (rotates)",
@@ -335,7 +454,6 @@
       "deadline": null,
       "eligibility": "verified student 13+, academic email or documents",
       "id": "github-student-pack",
-      "keepalive": "while verified student",
       "name": "GitHub Student Developer Pack",
       "notes": "Some partners ask for a card on their own site.",
       "region": "global",
@@ -346,7 +464,15 @@
         "github",
         "student"
       ],
-      "card_requirement": "unknown"
+      "card_requirement": "unknown",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "while verified student"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "2,000 completions/month + limited AI credits, auto model selection",
@@ -355,7 +481,6 @@
       "deadline": null,
       "eligibility": "GitHub account",
       "id": "copilot-free",
-      "keepalive": "monthly reset",
       "name": "GitHub Copilot Free",
       "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
       "region": "global",
@@ -365,7 +490,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "50 credits/month free tier",
@@ -374,7 +507,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "kiro-free",
-      "keepalive": "monthly reset",
       "name": "Kiro Free",
       "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
       "region": "global",
@@ -384,7 +516,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "SHUTTING DOWN: read-only since 2026-11-11, winds down 2026-12-31 (was 15 tasks/day)",
@@ -393,7 +533,6 @@
       "deadline": "2026-12-31",
       "eligibility": "Google account",
       "id": "jules",
-      "keepalive": "daily reset",
       "name": "Google Jules",
       "notes": "Google announced wind-down 2026-10-29; do not plan new work on Jules.",
       "region": "supported regions",
@@ -404,7 +543,15 @@
         "google",
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "daily reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": "服务 2026-12-31 关停，非抢额度"
+      }
     },
     {
       "allowance": "100,000 requests/day; Pages, D1, KV free tiers; Workers AI 10,000 Neurons/day",
@@ -413,7 +560,6 @@
       "deadline": null,
       "eligibility": "email signup",
       "id": "cloudflare-workers",
-      "keepalive": "daily reset 00:00 UTC; hard caps, no surprise bill on free plan",
       "name": "Cloudflare Workers Free",
       "notes": "R2 activation may require payment method in some flows.",
       "region": "global",
@@ -423,7 +569,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "unknown"
+      "card_requirement": "unknown",
+      "keepalive": {
+        "kind": "none",
+        "note": "daily reset 00:00 UTC; hard caps, no surprise bill on free plan"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Ampere A1 total 2 OCPU + 12 GB RAM, 2 AMD micro VMs, 200 GB block storage; $300 trial/30 days",
@@ -432,7 +586,6 @@
       "deadline": null,
       "eligibility": "phone + credit card verification; one free account per person",
       "id": "oracle-always-free",
-      "keepalive": "idle instances may be reclaimed; home region is permanent",
       "name": "Oracle Cloud Always Free",
       "notes": "Ignore old guides claiming 4 OCPU/24 GB and no card.",
       "region": "global",
@@ -443,7 +596,15 @@
         "email",
         "bank-card"
       ],
-      "card_requirement": "card-required"
+      "card_requirement": "card-required",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "idle instances may be reclaimed; home region is permanent"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$300 welcome credit / 90 days for new customers + Always Free tier (e2-micro in select regions)",
@@ -452,7 +613,6 @@
       "deadline": null,
       "eligibility": "new billing customer",
       "id": "gcp-trial",
-      "keepalive": "trial billing account closes if not upgraded",
       "name": "Google Cloud Trial",
       "notes": "Card/payment method required.",
       "region": "global",
@@ -463,7 +623,15 @@
         "google",
         "bank-card"
       ],
-      "card_requirement": "card-required"
+      "card_requirement": "card-required",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "trial billing account closes if not upgraded"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$100/12 months, renewable while student",
@@ -472,7 +640,6 @@
       "deadline": null,
       "eligibility": "student 18+, accredited institution, school email/ID",
       "id": "azure-student",
-      "keepalive": "renew yearly while student",
       "name": "Azure for Students",
       "notes": "No card required per Dec 2026 research.",
       "region": "global",
@@ -483,7 +650,15 @@
         "email",
         "student"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "renew yearly while student"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "750 free hours/month, 512 MB",
@@ -492,7 +667,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "render",
-      "keepalive": "sleeps after 15 min idle",
       "name": "Render Free",
       "notes": "Web service hosting.",
       "region": "global",
@@ -502,7 +676,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "sleeps after 15 min idle"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$5 trial, then Free $5/month (as documented 2026-12-08)",
@@ -511,7 +693,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "railway",
-      "keepalive": "monthly credit reset",
       "name": "Railway",
       "notes": "Check current plan terms before relying on it.",
       "region": "global",
@@ -521,7 +702,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly credit reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "$5/month credit",
@@ -530,7 +719,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "apify",
-      "keepalive": "monthly reset",
       "name": "Apify",
       "notes": "Web scraping/automation platform.",
       "region": "global",
@@ -540,7 +728,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "monthly reset"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "500 MB database, 1 GB storage, 5 GB bandwidth, 2 active projects",
@@ -549,7 +745,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "supabase",
-      "keepalive": "pauses after 1 week inactivity",
       "name": "Supabase Free",
       "notes": "Postgres + auth + storage.",
       "region": "global",
@@ -559,7 +754,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "pauses after 1 week inactivity"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Postgres free: 100 projects, 1 GB/project, 100 CU-hours/project/month, scale-to-zero, no card",
@@ -568,7 +771,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "neon",
-      "keepalive": "compute-hour caps apply",
       "name": "Neon Free",
       "notes": "No card per Dec 2026 research.",
       "region": "global",
@@ -578,7 +780,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "compute-hour caps apply"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "libSQL/SQLite free: 100 DBs, 5 GB, 500M rows read/month, no card",
@@ -587,7 +797,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "turso",
-      "keepalive": "archived after idle period per docs summary",
       "name": "Turso Free",
       "notes": "Acquired by Supabase Oct 2026; terms may change.",
       "region": "global",
@@ -597,7 +806,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "archived after idle period per docs summary"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "512 MB free cluster",
@@ -606,7 +823,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "mongodb-atlas",
-      "keepalive": "auto-pauses after 30 days idle",
       "name": "MongoDB Atlas Free",
       "notes": "Document database.",
       "region": "global",
@@ -616,7 +832,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "monthly-login",
+        "note": "auto-pauses after 30 days idle"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free project tier",
@@ -625,7 +849,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "appwrite",
-      "keepalive": "pauses after 1 week idle",
       "name": "Appwrite Cloud Free",
       "notes": "Backend-as-a-service.",
       "region": "global",
@@ -635,7 +858,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "pauses after 1 week idle"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free vector database cluster",
@@ -644,7 +875,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "qdrant",
-      "keepalive": "idle suspension applies; periodic lightweight API read resets timer",
       "name": "Qdrant Cloud Free",
       "notes": "Vector search.",
       "region": "global",
@@ -654,7 +884,21 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "idle suspension applies; periodic lightweight API read resets timer"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "health_check": {
+        "method": "GET",
+        "url_template": "https://{cluster}.cloud.qdrant.io/collections",
+        "auth": "api-key",
+        "note": "官方 REST API 轻量读 collections；{cluster} 换成你自己的集群主机名，金库里填完整 health_url"
+      }
     },
     {
       "allowance": "Starter Free tier",
@@ -663,7 +907,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "pinecone",
-      "keepalive": "none known",
       "name": "Pinecone Starter",
       "notes": "Vector database.",
       "region": "global",
@@ -673,7 +916,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free Redis instance",
@@ -682,7 +933,6 @@
       "deadline": null,
       "eligibility": "new account",
       "id": "upstash",
-      "keepalive": "archived after ~30 days idle",
       "name": "Upstash Free",
       "notes": "Serverless Redis/Kafka.",
       "region": "global",
@@ -692,7 +942,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "monthly-login",
+        "note": "archived after ~30 days idle"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free subdomain for developers via GitHub PR",
@@ -701,7 +959,6 @@
       "deadline": null,
       "eligibility": "GitHub account; non-commercial use; real site required",
       "id": "is-a-dev",
-      "keepalive": "maintainers may reclaim unused/abusive names",
       "name": "is-a.dev",
       "notes": "Placeholder sites get rejected; resale/hoarding not allowed.",
       "region": "global",
@@ -711,7 +968,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "maintainers may reclaim unused/abusive names"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "Free dynamic DNS subdomains (sign in with Google/GitHub)",
@@ -720,7 +985,6 @@
       "deadline": null,
       "eligibility": "account signup",
       "id": "duckdns",
-      "keepalive": "keep DNS updated",
       "name": "DuckDNS",
       "notes": "Dynamic DNS, not a registrable domain.",
       "region": "global",
@@ -730,7 +994,15 @@
       "requires": [
         "github"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "keep DNS updated"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     },
     {
       "allowance": "One free game server per account; sleeps and auto-wakes",
@@ -739,7 +1011,6 @@
       "deadline": null,
       "eligibility": "account signup; periodic panel check-in",
       "id": "enzonic",
-      "keepalive": "panel check-in required to keep the server",
       "name": "Enzonic Free Server",
       "notes": "Free tier limits apply; check current terms.",
       "region": "global",
@@ -749,7 +1020,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "panel check-in required to keep the server"
+      },
+      "grab": {
+        "kind": "unknown",
+        "window": "每账号一台免费服务器；面板签到周期以官方面板为准，未核实抢名额规则"
+      }
     },
     {
       "allowance": "Free EUROCONTROL LearningZone training + exam; 5-year EASA-wide validity",
@@ -758,7 +1037,6 @@
       "deadline": null,
       "eligibility": "register and pass exam yourself (40 questions, 30 to pass, retakes allowed)",
       "id": "luxembourg-dac",
-      "keepalive": "5-year validity",
       "name": "Luxembourg DAC A1/A3 Drone Certificate",
       "notes": "Not a substitute for Chinese domestic drone rules. Take the exam yourself.",
       "region": "EASA",
@@ -768,7 +1046,15 @@
       "requires": [
         "email"
       ],
-      "card_requirement": "none"
+      "card_requirement": "none",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "5-year validity"
+      },
+      "grab": {
+        "kind": "none",
+        "window": ""
+      }
     }
   ],
   "updated": "2026-12-17",
