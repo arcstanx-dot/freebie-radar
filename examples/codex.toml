@@ -1,0 +1,4 @@
+[mcp_servers.freebie-radar]
+command = "freebie-radar-mcp"
+# Optional, only for vault_status (masked inventory):
+# env = { FREEBIE_VAULT_PASSWORD = "your-vault-password" }

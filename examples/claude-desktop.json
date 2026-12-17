@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freebie-radar": {
+      "command": "freebie-radar-mcp",
+      "env": { "FREEBIE_VAULT_PASSWORD": "your-vault-password" }
+    }
+  }
+}
