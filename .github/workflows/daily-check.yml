@@ -1,0 +1,58 @@
+name: Daily freebie check
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # daily 09:17 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      - name: Tests
+        run: |
+          pip install pytest
+          python -m pytest tests -q
+      - name: Link, deadline and diff report
+        id: report
+        continue-on-error: true
+        run: freebie-radar update --snapshot data/offers.json --report update-report.md --events events.jsonl
+      - name: Generate radar diary
+        run: |
+          freebie-radar diary --events events.jsonl --out "diary-$(date -u +%F).md"
+          freebie-radar expiring --within 7 > expiring-7d.txt || true
+      - name: Upload report and diary
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-report
+          path: |
+            update-report.md
+            diary-*.md
+            events.jsonl
+      - name: Open issue when offers expire within 7 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s expiring-7d.txt ]; then
+            gh issue create \
+              --title "雷达通报: 7天内截止的免费权益 $(date -u +%F)" \
+              --body-file expiring-7d.txt || true
+          fi
+      - name: Open issue when links fail
+        if: steps.report.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Daily check: unreachable offer links $(date -u +%F)" \
+            --body-file update-report.md || true
