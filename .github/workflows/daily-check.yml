@@ -30,6 +30,7 @@ jobs:
       - name: Generate radar diary
         run: |
           freebie-radar diary --events events.jsonl --out "diary-$(date -u +%F).md"
+          freebie-radar today --no-vault --out "today-$(date -u +%F).md"
           freebie-radar expiring --within 7 > expiring-7d.txt || true
       - name: Upload report and diary
         uses: actions/upload-artifact@v4
@@ -38,6 +39,7 @@ jobs:
           path: |
             update-report.md
             diary-*.md
+            today-*.md
             events.jsonl
       - name: Open issue when offers expire within 7 days
         env:
