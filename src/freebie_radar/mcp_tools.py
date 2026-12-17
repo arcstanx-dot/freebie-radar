@@ -143,7 +143,8 @@ def _offers_markdown(offers: list[dict], title: str) -> str:
 def _public(offer: dict) -> dict:
     return {k: offer[k] for k in (
         "id", "name", "category", "url", "allowance", "card_required", "region",
-        "eligibility", "deadline", "keepalive", "verified_date", "status", "requires")}
+        "eligibility", "deadline", "keepalive", "grab", "card_requirement",
+        "verified_date", "status", "requires")}
 
 
 def call_tool(name: str, args: dict) -> tuple[dict, str]:

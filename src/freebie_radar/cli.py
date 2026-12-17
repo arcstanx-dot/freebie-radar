@@ -6,8 +6,10 @@ import sys
 
 from .core import (
     append_events, build_plan, check_url, diary_report, diff_offers,
-    expiring_offers, export_offers, filter_offers, load_offers, read_events,
-    search_offers, share_post, update_report, weekly_report,
+    expiring_offers, export_offers, filter_offers, grab_text, keepalive_report,
+    keepalive_text, load_offers, pure_offers, read_events, run_keepalive,
+    search_offers, setup_links, share_post, today_report, update_report,
+    weekly_report,
 )
 
 
@@ -18,7 +20,7 @@ def _print_offers(offers) -> None:
     for o in offers:
         card = "card" if o["card_required"] else "no-card"
         deadline = f" until {o['deadline']}" if o["deadline"] else ""
-        print(f"[{o['category']}] {o['name']} — {o['allowance']} ({card}, {o['status']}{deadline}; requires: {','.join(o['requires'])})")
+        print(f"[{o['category']}] {o['name']} — {o['allowance']} ({card}, {o['status']}{deadline}; requires: {','.join(o['requires'])}; {keepalive_text(o)}; {grab_text(o)})")
         print(f"    {o['url']}")
 
 
@@ -52,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--owned", default="", help="comma-separated offer ids you already have")
     p_plan.add_argument("--category", action="append", dest="categories")
     p_plan.add_argument("--has", default="", help="bindings you have, e.g. email,github (filters plan)")
+    p_plan.add_argument("--pure", action="store_true",
+                        help="极致白嫖模式: only documented no-card, no prepay, no auto-renew/overage, verified, unexpired")
 
     p_exp = sub.add_parser("expiring", help="offers with deadlines soon")
     p_exp.add_argument("--within", type=int, default=30)
@@ -71,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     v_add.add_argument("--expiry", default="")
     v_add.add_argument("--keepalive-by", default="")
     v_add.add_argument("--note", default="")
+    v_add.add_argument("--health-url", default="",
+                       help="official API health endpoint for keepalive, e.g. https://<cluster>.cloud.qdrant.io/collections")
+    v_add.add_argument("--health-auth", default="", choices=["", "bearer", "api-key", "none"])
     v_add.add_argument("--path", default="")
     v_list = vsub.add_parser("list", help="list vault entries (secrets masked)")
     v_list.add_argument("--path", default="")
@@ -100,6 +107,24 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("wizard", help="interactive: answer bindings, get your claim plan")
 
+    p_today = sub.add_parser("today", help="今日雷达: check-in/keepalive/grab one-page tasks")
+    p_today.add_argument("--within", type=int, default=7)
+    p_today.add_argument("--vault-path", default="")
+    p_today.add_argument("--no-vault", action="store_true")
+    p_today.add_argument("--out")
+
+    p_ka = sub.add_parser("keepalive", help="official-API health reads with your vault key; others remind only")
+    p_ka.add_argument("--vault-path", default="")
+    p_ka.add_argument("--timeout", type=float, default=10.0)
+    p_ka.add_argument("--dry-run", action="store_true")
+
+    p_setup = sub.add_parser("setup", help="首次配置: bindings + owned offers into vault + daily links page")
+    p_setup.add_argument("--has", default="", help="bindings you have, e.g. email,github,phone")
+    p_setup.add_argument("--owned", default="", help="comma-separated offer ids already claimed")
+    p_setup.add_argument("--vault-path", default="")
+    p_setup.add_argument("--links-out", default="daily-links.md")
+    p_setup.add_argument("--non-interactive", action="store_true")
+
     p_serve = sub.add_parser("serve", help="local web dashboard + API")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8765)
@@ -128,7 +153,8 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "plan":
         owned = {s.strip() for s in args.owned.split(",") if s.strip()}
         print(build_plan(offers, has_card=args.has_card, owned=owned, categories=args.categories,
-                         has_bindings={x.strip() for x in args.has.split(",") if x.strip()} or None))
+                         has_bindings={x.strip() for x in args.has.split(",") if x.strip()} or None,
+                         pure=args.pure))
     elif args.command == "expiring":
         rows = expiring_offers(offers, within_days=args.within)
         if not rows:
@@ -174,6 +200,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Written to {args.out}")
         else:
             print(text)
+    elif args.command == "today":
+        from pathlib import Path
+        entries = [] if args.no_vault else _load_vault_entries(args.vault_path)
+        text = today_report(offers, entries, within_days=args.within)
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8"); print(f"Written to {args.out}")
+        else:
+            print(text)
+    elif args.command == "keepalive":
+        entries = _load_vault_entries(args.vault_path, required=True)
+        result = run_keepalive(entries, offers, timeout=args.timeout, dry_run=args.dry_run)
+        print(keepalive_report(result))
+        if any(r["ok"] is False for r in result["checked"]):
+            return 1
+    elif args.command == "setup":
+        return _setup(offers, args)
     elif args.command == "wizard":
         return _wizard(offers)
     elif args.command == "serve":
@@ -211,6 +253,83 @@ def _wizard(offers, input_fn=input) -> int:
     return 0
 
 
+def _load_vault_entries(vault_path: str = "", required: bool = False):
+    import getpass
+    import os
+    from pathlib import Path
+
+    from .vault import default_vault_path, load_vault
+
+    path = Path(vault_path) if vault_path else default_vault_path()
+    if not path.exists():
+        if required:
+            raise ValueError(f"金库不存在: {path}。先跑 freebie-radar setup 或 vault add。")
+        return []
+    password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass("Vault password: ")
+    return load_vault(path, password)
+
+
+def _setup(offers, args, input_fn=input) -> int:
+    """第一次配好: bindings -> pure/plan, owned -> vault placeholders, links page."""
+    from pathlib import Path
+
+    has = {x.strip() for x in args.has.split(",") if x.strip()}
+    owned = [x.strip() for x in args.owned.split(",") if x.strip()]
+    if not args.non_interactive and not has:
+        print("📡 首次配置：勾选你已有的绑定条件（之后每天只需 today 一页）。")
+        answers = {}
+        for key, label in _WIZARD_BINDINGS:
+            try:
+                answers[key] = input_fn(f"你有{label}吗？[y/N] ")
+            except (EOFError, KeyboardInterrupt):
+                print("\n已取消。"); return 130
+        has, _ = wizard_answers(answers)
+    if not args.non_interactive and not owned:
+        try:
+            raw = input_fn("已领福利 id（逗号分隔，没有就回车，如 manus,qdrant）: ")
+            owned = [x.strip() for x in raw.split(",") if x.strip()]
+        except (EOFError, KeyboardInterrupt):
+            owned = []
+    by_id = {o["id"]: o for o in offers}
+    unknown = [i for i in owned if i not in by_id]
+    if unknown:
+        raise ValueError(f"未知 offer id: {', '.join(unknown)}（freebie-radar list 查看）")
+    if owned:
+        import getpass
+        import os
+
+        from .vault import add_entry, default_vault_path, load_vault
+
+        path = Path(args.vault_path) if args.vault_path else default_vault_path()
+        password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass(
+            "设置/输入金库密码（本地加密，不上传）: ")
+        existing = {e["name"] for e in load_vault(path, password)}
+        for oid in owned:
+            o = by_id[oid]
+            if o["name"] in existing:
+                continue
+            secret = os.environ.get(f"FREEBIE_SECRET_{oid.upper().replace('-', '_')}") or \
+                ("" if args.non_interactive else getpass.getpass(
+                    f"{o['name']} 的 API key（没有就回车，只存本地金库）: "))
+            health_url = ""
+            if o.get("health_check") and not args.non_interactive:
+                health_url = input_fn(
+                    f"{o['name']} 官方健康端点（模板 {o['health_check']['url_template']}，没有就回车）: ").strip()
+            add_entry(path, password, {
+                "name": o["name"], "offer_id": oid, "secret": secret,
+                "allowance": o["allowance"], "expiry": o["deadline"] or "",
+                "keepalive_by": "", "note": keepalive_text(o),
+                "health_url": health_url,
+                "health_auth": o.get("health_check", {}).get("auth", "")})
+        print(f"已领 {len(owned)} 条已入金库 {path}（加密本地存储）。")
+    Path(args.links_out).write_text(setup_links(offers, owned), encoding="utf-8")
+    print(f"每日任务直达清单已生成: {args.links_out}")
+    print(f"绑定条件: {','.join(sorted(has)) or '未填'} · 极致白嫖模式当前 {len(pure_offers(offers))} 条")
+    print(build_plan(offers, owned=set(owned), has_bindings=has or None, pure=True))
+    print("之后每天一下: freebie-radar today（签到/保活/抢额度一页直达）")
+    return 0
+
+
 def _vault(args) -> int:
     import getpass
     import os
@@ -224,7 +343,8 @@ def _vault(args) -> int:
         secret = os.environ.get("FREEBIE_VAULT_SECRET") or getpass.getpass("Secret (API key): ")
         entry = {"name": args.name, "offer_id": args.offer_id, "secret": secret,
                  "allowance": args.allowance, "expiry": args.expiry,
-                 "keepalive_by": args.keepalive_by, "note": args.note}
+                 "keepalive_by": args.keepalive_by, "note": args.note,
+                 "health_url": args.health_url, "health_auth": args.health_auth}
         add_entry(path, password, entry)
         print(f"Saved {args.name} to local vault {path} (encrypted, never uploaded).")
     elif args.vault_command == "list":

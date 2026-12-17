@@ -14,7 +14,7 @@ from pathlib import Path
 
 REQUIRED_FIELDS = {
     "id", "name", "category", "url", "allowance", "card_required",
-    "region", "eligibility", "deadline", "keepalive", "verified_date",
+    "region", "eligibility", "deadline", "keepalive", "grab", "verified_date",
     "status", "notes", "requires", "card_requirement",
 }
 VALID_STATUS = {"verified", "conditional", "unverified"}
@@ -22,6 +22,15 @@ VALID_BINDINGS = {"email", "phone", "real-name", "bank-card", "github", "google"
 # Fine-grained card labels: none / card required / pre-authorisation hold /
 # auto-renews into paid / overage billing risk / not confirmed yet.
 VALID_CARD_REQUIREMENT = {"none", "card-required", "preauth", "auto-renew", "overage", "unknown"}
+# Keepalive cadence / grab mechanics. "unknown" is honest: not documented,
+# never guessed. No auto check-in / grab bots exist for any kind: the user
+# clicks on the official page; official-API health reads use the user's key.
+VALID_KEEPALIVE = {"none", "daily-checkin", "weekly-ping", "monthly-login", "expiry-only", "unknown"}
+VALID_GRAB = {"none", "limited-time", "limited-quota", "first-come-first-served", "unknown"}
+KEEPALIVE_LABELS = {"none": "无需保活", "daily-checkin": "每日签到", "weekly-ping": "每周保活",
+                    "monthly-login": "每月登录/活动", "expiry-only": "只看到期", "unknown": "保活规则未核实"}
+GRAB_LABELS = {"none": "常规领取", "limited-time": "限时", "limited-quota": "名额有限",
+               "first-come-first-served": "先到先得", "unknown": "抢额度规则未核实"}
 
 
 def default_data_path() -> Path:
@@ -70,6 +79,18 @@ def validate_offers(offers: list[dict]) -> None:
         bad = set(offer["requires"]) - VALID_BINDINGS
         if bad:
             raise ValueError(f"{offer['id']}: bad bindings {sorted(bad)}")
+        ka, grab = offer["keepalive"], offer["grab"]
+        if not isinstance(ka, dict) or ka.get("kind") not in VALID_KEEPALIVE or not isinstance(ka.get("note"), str):
+            raise ValueError(f"{offer['id']}: bad keepalive {ka!r}")
+        if not isinstance(grab, dict) or grab.get("kind") not in VALID_GRAB or not isinstance(grab.get("window"), str):
+            raise ValueError(f"{offer['id']}: bad grab {grab!r}")
+        if grab["kind"] not in ("none", "unknown") and not grab["window"]:
+            raise ValueError(f"{offer['id']}: grab window required for {grab['kind']}")
+        hc = offer.get("health_check")
+        if hc is not None:
+            if hc.get("method") != "GET" or not str(hc.get("url_template", "")).startswith("https://") \
+                    or hc.get("auth") not in ("bearer", "api-key", "none"):
+                raise ValueError(f"{offer['id']}: bad health_check {hc!r}")
         if offer["deadline"]:
             date.fromisoformat(offer["deadline"])
         date.fromisoformat(offer["verified_date"])
@@ -86,6 +107,27 @@ def filter_offers(offers, category=None, no_card=False, status=None, has_binding
     if has_bindings is not None:
         out = [o for o in out if set(o["requires"]) <= set(has_bindings)]
     return out
+
+
+def keepalive_text(offer) -> str:
+    ka = offer["keepalive"]
+    return f"{KEEPALIVE_LABELS[ka['kind']]}" + (f"（{ka['note']}）" if ka["note"] else "")
+
+
+def grab_text(offer) -> str:
+    g = offer["grab"]
+    return f"{GRAB_LABELS[g['kind']]}" + (f"（{g['window']}）" if g["window"] else "")
+
+
+def pure_offers(offers, today=None):
+    """极致白嫖模式: only officially documented no-card, no prepay, no known
+    auto-renew/overage billing, verified and not expired/shutting down."""
+    today = today or date.today()
+    return [o for o in offers
+            if o["card_requirement"] == "none" and not o["card_required"]
+            and o["status"] == "verified"
+            and "SHUTTING DOWN" not in o["allowance"].upper()
+            and (not o["deadline"] or date.fromisoformat(o["deadline"]) >= today)]
 
 
 def search_offers(offers, keyword: str):
@@ -113,9 +155,11 @@ def expiring_offers(offers, within_days: int = 30, today: date | None = None):
 
 def build_plan(offers, has_card: bool = False, owned: set[str] | None = None,
                categories: list[str] | None = None,
-               has_bindings: set[str] | None = None) -> str:
+               has_bindings: set[str] | None = None, pure: bool = False) -> str:
     owned = owned or set()
     picks = [o for o in offers if o["id"] not in owned]
+    if pure:
+        picks = pure_offers(picks)
     if not has_card:
         picks = [o for o in picks if not o["card_required"]]
     if categories:
@@ -127,7 +171,7 @@ def build_plan(offers, has_card: bool = False, owned: set[str] | None = None,
         "# Freebie claim plan",
         "",
         f"Generated {datetime.now().date().isoformat()} · {len(ranked)} offers · "
-        f"{'card available' if has_card else 'no-card only'} · ranked by eligibility score",
+        f"{'极致白嫖模式 pure' if pure else 'card available' if has_card else 'no-card only'} · ranked by eligibility score",
         "",
         "> Claim each offer yourself on the official page. This tool never "
         "registers accounts or fills in personal information.",
@@ -138,7 +182,7 @@ def build_plan(offers, has_card: bool = False, owned: set[str] | None = None,
         lines.append(f"- [ ] **{o['name']}** [{o['category']}] — {o['allowance']} "
                      f"(score {o['score']}: {'; '.join(o['reasons'])}{deadline})")
         lines.append(f"  - Official: {o['url']}")
-        lines.append(f"  - Eligibility: {o['eligibility']} · Keepalive: {o['keepalive']}")
+        lines.append(f"  - Eligibility: {o['eligibility']} · Keepalive: {keepalive_text(o)} · Grab: {grab_text(o)}")
         lines.append(f"  - Requires binding: {', '.join(o['requires'])}")
     lines.append("")
     return "\n".join(lines)
@@ -238,6 +282,8 @@ def score_offer(offer, has_bindings=None, today=None):
             score += 8; reasons.append(f"截止 {offer['deadline']}")
     else:
         score += 5; reasons.append("无截止日期")
+    if "SHUTTING DOWN" in offer["allowance"].upper():
+        score -= 40; reasons.append("服务即将关停")
     return max(0, min(100, score)), reasons
 
 
@@ -253,7 +299,8 @@ def ranked_offers(offers, has_bindings=None, today=None):
 
 _EXPORT_FIELDS = ["id", "name", "category", "url", "allowance", "card_required",
                   "card_requirement", "region", "eligibility", "deadline",
-                  "keepalive", "verified_date", "status", "requires", "notes"]
+                  "keepalive_kind", "keepalive_note", "grab_kind", "grab_window",
+                  "verified_date", "status", "requires", "notes"]
 
 
 def export_offers(offers, fmt: str = "json", today=None) -> str:
@@ -267,7 +314,11 @@ def export_offers(offers, fmt: str = "json", today=None) -> str:
         w = csv.DictWriter(buf, fieldnames=_EXPORT_FIELDS, extrasaction="ignore")
         w.writeheader()
         for o in offers:
-            w.writerow({**o, "requires": ";".join(o["requires"])})
+            w.writerow({**o, "requires": ";".join(o["requires"]),
+                        "keepalive_kind": o["keepalive"]["kind"],
+                        "keepalive_note": o["keepalive"]["note"],
+                        "grab_kind": o["grab"]["kind"],
+                        "grab_window": o["grab"]["window"]})
         return buf.getvalue()
     if fmt == "rss":
         from email.utils import format_datetime
@@ -390,8 +441,165 @@ def diary_report(offers, events=None, today=None) -> str:
     lines += [f"- {o['name']}（{o['deadline']}）" for o in expired] or ["- 无"]
     lines += ["", "## 免绑卡精选"]
     lines += [f"- **{o['name']}** — {o['allowance']}（评分 {o['score']}）{o['url']}" for o in picks]
+    t = today_tasks(offers, today=today)
+    lines += ["", "## 今日签到/保活/抢额度"]
+    lines += [f"- ✅ 签到 **{o['name']}** {o['url']}" for o in t["checkin"]] or ["- ✅ 今日无签到"]
+    lines += [f"- 🔁 保活 **{o['name']}**（{keepalive_text(o)}）{o['url']}" for o in t["periodic"]]
+    lines += [f"- 🎯 抢额度 **{o['name']}**（{grab_text(o)}）{o['url']}" for o in t["grabs"]]
     lines += ["", "## 明日关注"]
     lines += [f"- {o['name']} 明日截止 {o['deadline']}" for o in watch] or \
              ["- 明日无截止条目；继续每日核验链接与条件变化"]
     lines += ["", "> 领取由你本人在官方页面完成；额度以官方为准。"]
+    return "\n".join(lines) + "\n"
+
+
+# --- today tasks / keepalive / setup --------------------------------------
+# 第一次配好、之后每天一下: setup records bindings + owned offers once,
+# then `today` is one page of direct official links. Check-in / grab /
+# panel keepalive clicks always happen by the user on the official page.
+# The only automated network action is an official-API health read with
+# the user's own key from their local vault (e.g. Qdrant GET /collections).
+
+def today_tasks(offers, vault_entries=None, today=None, within_days: int = 7) -> dict:
+    today = today or date.today()
+    by_id = {o["id"]: o for o in offers}
+    owned_ids = {e.get("offer_id") for e in (vault_entries or []) if e.get("offer_id")}
+    checkin = [o for o in offers if o["keepalive"]["kind"] == "daily-checkin"]
+    periodic = [o for o in offers if o["keepalive"]["kind"] in ("weekly-ping", "monthly-login")]
+    due = []
+    for e in vault_entries or []:
+        for field, label in (("keepalive_by", "保活到期"), ("expiry", "权益到期")):
+            if e.get(field):
+                days = (date.fromisoformat(e[field]) - today).days
+                if days <= within_days:
+                    due.append({"name": e["name"], "offer_id": e.get("offer_id", ""),
+                                "kind": label, "date": e[field], "days_left": days,
+                                "url": by_id.get(e.get("offer_id"), {}).get("url", "")})
+    due.sort(key=lambda r: r["days_left"])
+    expiring = [o for o in expiring_offers(offers, within_days, today) if o["days_left"] >= 0]
+    grabs = []
+    for o in offers:
+        if o["grab"]["kind"] in ("limited-time", "limited-quota", "first-come-first-served"):
+            days = (date.fromisoformat(o["deadline"]) - today).days if o["deadline"] else None
+            if days is None or 0 <= days <= 30:
+                grabs.append({**o, "days_left": days})
+    grabs.sort(key=lambda o: (o["days_left"] is None, o["days_left"]))
+    return {"date": today.isoformat(), "checkin": checkin, "periodic": periodic,
+            "vault_due": due, "expiring": expiring, "grabs": grabs,
+            "owned_ids": sorted(owned_ids)}
+
+
+def today_report(offers, vault_entries=None, today=None, within_days: int = 7) -> str:
+    t = today_tasks(offers, vault_entries, today, within_days)
+    lines = [f"# 📡 今日雷达 {t['date']}（第一次配好，之后每天一下）", ""]
+    lines += ["## ✅ 今日签到（点开官方页本人签到）"]
+    lines += [f"- [ ] **{o['name']}** — {o['allowance']} · {keepalive_text(o)}\n  - {o['url']}"
+              for o in t["checkin"]] or ["- 无每日签到条目"]
+    lines += ["", "## 🔁 周期保活（每周/每月活动一下防闲置回收）"]
+    lines += [f"- [ ] **{o['name']}** — {keepalive_text(o)}\n  - {o['url']}"
+              for o in t["periodic"]] or ["- 无"]
+    lines += ["", f"## ⏰ 金库到期/保活到期（{within_days} 天内）"]
+    lines += [f"- [ ] **{r['name']}** {r['kind']} {r['date']}（剩 {r['days_left']} 天）"
+              + (f"\n  - {r['url']}" if r["url"] else "") for r in t["vault_due"]] \
+        or ["- 无（金库未配置或无临期；`freebie-radar setup` 首次配置）"]
+    lines += ["", f"## ⚠️ 临期截止（{within_days} 天内）"]
+    lines += [f"- **{o['name']}** {o['deadline']} 截止（剩 {o['days_left']} 天）{o['url']}"
+              for o in t["expiring"]] or ["- 无"]
+    lines += ["", "## 🎯 抢额度窗口（限时/名额，本人去官方页领）"]
+    lines += [f"- **{o['name']}** — {grab_text(o)}"
+              + (f"，剩 {o['days_left']} 天" if o["days_left"] is not None else "")
+              + f"\n  - {o['url']}" for o in t["grabs"]] or ["- 当前无抢额度窗口"]
+    lines += ["", "> 签到/保活/抢额度都由你本人在官方页面点一下；工具只备好直达链接与提醒，不自动登录、不抢购机器人、不绕验证码。"]
+    return "\n".join(lines) + "\n"
+
+
+def _health_request(entry, offer):
+    """(url, headers) for an official-API health read, or None = remind only."""
+    url = (entry.get("health_url") or "").strip()
+    auth = (entry.get("health_auth") or "").strip()
+    if not url and offer and offer.get("health_check"):
+        return None  # template needs the user's own cluster host; remind instead
+    if not url:
+        return None
+    if not (url.startswith("https://") or url.startswith("http://127.0.0.1")
+            or url.startswith("http://localhost")):
+        raise ValueError(f"{entry['name']}: health_url 必须是官方 https 端点")
+    if not auth and offer and offer.get("health_check"):
+        auth = offer["health_check"]["auth"]
+    headers = {"User-Agent": "freebie-radar-keepalive/0.2"}
+    secret = entry.get("secret", "")
+    if auth == "bearer" and secret:
+        headers["Authorization"] = f"Bearer {secret}"
+    elif auth == "api-key" and secret:
+        headers["api-key"] = secret
+    elif auth not in ("", "none", "bearer", "api-key"):
+        raise ValueError(f"{entry['name']}: health_auth 只能是 bearer/api-key/none")
+    return url, headers
+
+
+def run_keepalive(entries, offers, timeout: float = 10.0, opener=None, dry_run: bool = False) -> dict:
+    """Lightweight official-API reads with the user's own key; others remind.
+
+    Returns {checked:[{name,url,ok,detail}], reminders:[{name,reason,url}]}.
+    Secrets are never included in results.
+    """
+    by_id = {o["id"]: o for o in offers}
+    checked, reminders = [], []
+    for e in entries:
+        offer = by_id.get(e.get("offer_id"))
+        target = _health_request(e, offer)
+        if target is None:
+            reason = (keepalive_text(offer) if offer else "无官方健康检查端点记录")
+            if offer and offer.get("health_check"):
+                reason += f"；官方端点模板 {offer['health_check']['url_template']}，"
+                reason += "入金库时用 --health-url 填你自己的完整端点后可自动保活"
+            reminders.append({"name": e["name"], "reason": reason,
+                              "url": offer["url"] if offer else ""})
+            continue
+        url, headers = target
+        if dry_run:
+            checked.append({"name": e["name"], "url": url, "ok": None, "detail": "dry-run 未发送"})
+            continue
+        req = urllib.request.Request(url, method="GET", headers=headers)
+        try:
+            open_fn = opener or urllib.request.urlopen
+            with open_fn(req, timeout=timeout) as resp:
+                checked.append({"name": e["name"], "url": url,
+                                "ok": 200 <= resp.status < 300, "detail": f"HTTP {resp.status}"})
+        except Exception as exc:
+            checked.append({"name": e["name"], "url": url, "ok": False,
+                            "detail": f"{type(exc).__name__}: {exc}"})
+    return {"checked": checked, "reminders": reminders}
+
+
+def keepalive_report(result: dict, today=None) -> str:
+    today = today or date.today()
+    lines = [f"# 🔁 保活报告 {today.isoformat()}", "", "## 官方 API 健康检查（你自己的 key，轻量读）"]
+    for r in result["checked"]:
+        mark = "⏭️" if r["ok"] is None else "✅" if r["ok"] else "❌"
+        lines.append(f"- {mark} **{r['name']}** {r['url']}（{r['detail']}）")
+    if not result["checked"]:
+        lines.append("- 无带官方健康检查端点的金库条目")
+    lines += ["", "## 只能提醒、本人点一下（不自动登录）"]
+    lines += [f"- **{r['name']}** — {r['reason']}" + (f"\n  - {r['url']}" if r["url"] else "")
+              for r in result["reminders"]] or ["- 无"]
+    return "\n".join(lines) + "\n"
+
+
+def setup_links(offers, owned_ids=None) -> str:
+    """每日任务页链接清单: direct official links for check-in/keepalive/grab."""
+    owned = set(owned_ids or [])
+    t = today_tasks(offers)
+    lines = ["# 🔗 每日任务直达清单（收藏这一页，每天点一遍）", ""]
+    for title, rows in [("每日签到", t["checkin"]), ("周期保活", t["periodic"]),
+                        ("抢额度窗口", t["grabs"])]:
+        lines.append(f"## {title}")
+        for o in rows:
+            tag = "（已领）" if o["id"] in owned else ""
+            lines.append(f"- [{o['name']}]({o['url']}){tag} — "
+                         f"{keepalive_text(o)}；{grab_text(o)}")
+        if not rows:
+            lines.append("- 无")
+        lines.append("")
+    lines.append("> 全部官方页面，本人点一下完成签到/保活/领取；工具不自动登录。")
     return "\n".join(lines) + "\n"
