@@ -5,8 +5,9 @@ description: Discover official free tiers/credits, build claim checklists filter
 
 # FreebieRadar 白嫖雷达
 
-CLI: `freebie-radar` (pip install freebie-radar; vault crypto extra:
-`pip install "freebie-radar[vault]"`).
+CLI: `freebie-radar` (not on PyPI yet; install from source:
+`pip install "git+https://github.com/arcstanx-dot/freebie-radar.git"`,
+vault crypto extra: `pip install "freebie-radar[vault] @ git+https://github.com/arcstanx-dot/freebie-radar.git"`).
 
 ## Red lines (never cross)
 
