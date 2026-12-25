@@ -19,8 +19,19 @@ We do not accept: auto-registration, captcha bypass, multi-account farming,
 fake identities, leaked/promo-code abuse, or anything that violates the
 provider's terms. PRs adding such entries will be closed.
 
+## Other ways to contribute
+
+- **Re-verify stale entries** (most needed): run
+  `freebie-radar validate --stale-days 14`, pick an entry, check the
+  official page, and update `verified_date` (plus any changed fields).
+  13 entries still have `card_requirement: unknown` — confirming any
+  one of them against the official page is a real contribution.
+- **Report dead/shrunk offers**: open an issue with the official-page
+  evidence. No code needed.
+
 ## Tests
 
 ```bash
+PYTHONPATH=src python3 -m freebie_radar validate   # data self-check first
 PYTHONPATH=src python3 -m pytest tests -q
 ```

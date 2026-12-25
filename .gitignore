@@ -5,7 +5,11 @@ dist/
 *.egg-info/
 # local vault - never commit
 vault.json
+vault.json.lock
+daily-links.md
 *.vault.json
+vault.json.lock
+daily-links.md
 .freebie-radar/
 snapshot.json
 update-report.md

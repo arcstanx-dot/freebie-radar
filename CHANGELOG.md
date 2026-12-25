@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.1 — 2026-12-23 (local, not yet released)
+- `freebie-radar validate` data-quality command: reports *all* schema
+  errors at once (instead of raising on the first) plus freshness
+  warnings — stale `verified_date` (`--stale-days`, default 30),
+  expired-but-still-listed deadlines, duplicate URLs, unknown
+  categories (typo guard), future verification dates. `--format json`
+  for tooling, `--strict` makes warnings fail for CI. Runs on broken
+  data by design (bypasses the load-time gate). 4 new tests, 63 total.
+  Current dataset: 0 errors, 1 warning (two Firebase products share
+  one official pricing URL).
+- Audit fixes (2026-12-17, external model audit + local review): vault
+  atomic 0600 writes + cross-process lock, empty-password rejection,
+  new-vault confirmation, entry date validation, separate enc/MAC keys
+  (v2, v1 vaults still readable), malformed-vault errors; keepalive
+  URL host parsing (localhost-prefix bypass closed), no credential
+  forwarding on cross-origin/downgrade redirects, secret-safe error
+  details, one bad entry no longer aborts the run; no-card filtering
+  now means documented no-card only (13 unknown no longer labelled
+  no-card); wizard all-"no" keeps binding filter; setup persists
+  bindings (config.json, plan reuses) and today tasks filter to owned
+  offers; share/RSS dates labelled as generation dates with per-entry
+  verified_date; CSV formula-injection guard; HEAD 405/501 falls back
+  to GET, 403 reported as restricted-not-dead; torn event-log lines
+  skipped and only read for /api/events; dashboard sends has_card,
+  uses backend days_left, refreshes timeline every minute, CSP/frame
+  headers and DNS-rebinding Host check; MCP strict boolean/category/
+  owned validation; installed CLI entry gets friendly errors; daily
+  Action diffs against yesterday's cached snapshot (not itself) and
+  no longer opens an expiring issue every day. Docs narrowed: daily
+  link/deadline checks, not realtime official-page scanning.
+- Dataset expanded 40 -> 91 offers (2026-12-17): 51 candidates verified
+  against official pricing/docs pages before adding (AI API, cloud,
+  database, domain, free AI chat). Dead offers dropped instead of added:
+  GitHub Models (retired 2026-07-30), Hugging Face Inference free quota
+  (none), Mistral API Experiment (no API on free mode), CockroachDB free
+  tier (new orgs), Koyeb Starter (new users), Deno Deploy (sunsetting),
+  deSEC dedyn.io (registration suspended). Card-required and
+  card-unconfirmed entries labelled as such, never as no-card.
+
 ## 0.2.0 — 2026-12-17
 - Keepalive/check-in/grab system: structured `keepalive` (daily-checkin/
   weekly-ping/monthly-login/expiry-only/none/unknown) + `grab`

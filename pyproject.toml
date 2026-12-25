@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freebie-radar"
-version = "0.2.0"
+version = "0.2.1"
 description = "Discover official free tiers, API credits and perks, and build your own claim checklist. No auto-registration, no captcha bypass, no multi-account farming."
 readme = "README.md"
 license = "MIT"

@@ -3,22 +3,22 @@
 [![Daily freebie check](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml/badge.svg)](https://github.com/arcstanx-dot/freebie-radar/actions/workflows/daily-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)
-![Tests](https://img.shields.io/badge/tests-40%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-63%20passed-brightgreen)
 
 **Discover free benefits. Track changes. Manage them locally.**
 
-- **自动发现**：扫描官方福利，识别新增 / 过期 / 绑卡 / 地区要求
-- **智能清单**：按个人条件匹配，生成领取步骤与官方入口
+- **结构化追踪**：91 条官方福利标注额度 / 绑卡 / 地区 / 截止 / 保活；每日 Action 核链接可达与截止，本地 snapshot diff 识别数据变化（不抓取官网正文，额度变化靠人工复核更新数据）
+- **智能清单**：按个人条件匹配评分，生成领取清单与官方入口
 - **离线金库**：本地加密管理已领权益，追踪有效期 / 续期 / 闲置回收
 - **今日雷达**：签到 / 保活 / 抢额度一页直达，第一次配好、之后每天一下
 
-已实现：40 条核验条目（2026-12-17 复核）、CLI / Agent Skill / MCP / GitHub Action 每日实时核验、本地加密金库。未实现的功能不会写在这里冒充。
+已实现：91 条条目（83 verified / 8 conditional，逐条标注核验日期）、CLI / Agent Skill / MCP / GitHub Action 每日核链接与截止、本地加密金库。未实现的功能不会写在这里冒充。
 
 | 项目事实 At a glance | |
 | --- | --- |
-| 版本 Version | 0.2.0（GitHub Release；源码安装，PyPI 待发布） |
-| 数据 Dataset | 40 条核验权益（35 verified / 5 conditional，37 条免绑卡，2026-12-17 复核） |
-| 测试 Tests | 40 个自动化测试；每日 Action 自动核链接/截止 |
+| 版本 Version | 0.2.1（本地待发布；GitHub Release 仍为 0.2.0；源码安装，PyPI 待发布） |
+| 数据 Dataset | 91 条权益（83 verified / 8 conditional，69 条明确免绑卡；63 条 2026-12-17 核验、其余 2026-12-07/08/15，逐条见 verified_date） |
+| 测试 Tests | 63 个自动化测试；每日 Action 自动核链接/截止 |
 | 形态 Surfaces | CLI + Web 仪表盘 + MCP Server + Agent Skill + GitHub Action |
 | 边界 Boundaries | 不自动注册/不绕验证码/不收验证码批量领取；领取保留本人官方页确认 |
 | 机器可读摘要 | [`llms.txt`](llms.txt) · [`codemeta.json`](codemeta.json) · [`CITATION.cff`](CITATION.cff) |
@@ -44,12 +44,12 @@ freebie-radar serve                       # 6. Radar Live 仪表盘 http://127.0
 
 | 类别 Category | 条目 | 类别 Category | 条目 |
 |---|---|---|---|
-| ai-api | 12 | database | 8 |
-| cloud | 7 | devtools | 4 |
-| ai-agent | 2 | ai-subscription | 2 |
-| domain | 2 | ai-compute / server / certificate | 1 each |
+| ai-api | 19 | database | 17 |
+| cloud | 17 | devtools | 4 |
+| ai-agent | 2 | ai-subscription | 17 |
+| domain | 12 | ai-compute / server / certificate | 1 each |
 
-共 40 条（2026-12-17 复核：35 verified / 5 conditional / 0 unverified；37 条免绑卡）。每条标注额度、绑卡、**需要绑定什么**（email/phone/实名/bank-card/github/google/student）、地区、资格、截止、保活、核验日期。
+共 91 条（83 verified / 8 conditional / 0 unverified；69 条明确免绑卡、13 条绑卡要求未明示，免绑卡筛选只认明确免绑卡、未知不冒充；核验日期逐条标注，63 条为 2026-12-17、其余为 2026-12-07/08/15）。每条标注额度、绑卡、**需要绑定什么**（email/phone/实名/bank-card/github/google/student）、地区、资格、截止、保活、核验日期。
 
 ## 全形态 / Every form factor
 
@@ -60,7 +60,7 @@ freebie-radar serve                       # 6. Radar Live 仪表盘 http://127.0
 | **CLI 独立软件** | 源码安装（见快速开始）→ `freebie-radar list/plan/expiring/update/vault` | 自己终端里查、生成清单 |
 | **Agent Skill** | 把 [skills/freebie-radar/SKILL.md](skills/freebie-radar/SKILL.md) 放进你的 agent 技能目录 | 让 AI agent 按规则全自动盘点、提醒临期/保活 |
 | **MCP Server** | `freebie-radar-mcp`（stdio，零依赖），配置见下 | Claude / Codex 等 MCP 宿主直接调工具 |
-| **GitHub Action 每日实时** | 仓库自带 `.github/workflows/daily-check.yml`，fork 即跑 | 每天自动核链接/截止，失败开 issue |
+| **GitHub Action 每日核查** | 仓库自带 `.github/workflows/daily-check.yml`，fork 即跑 | 每天核链接可达/截止（非实时、非官网内容抓取），失败开 issue |
 
 MCP 工具：`list_offers`（类别/绑卡/状态/绑定过滤）、`search_offers`、`claim_plan`（按已有绑定生成领取清单）、`expiring`、`update_check`（离线/联网 diff 摘要）、`vault_status`（金库打码盘点+临期，**永不返回明文密钥**，密码走 `FREEBIE_VAULT_PASSWORD` 环境变量）。
 
@@ -122,12 +122,13 @@ freebie-radar update --snapshot snapshot.json --write-snapshot snapshot.json --e
 freebie-radar diary --events events.jsonl     # 当日雷达日记（新增/临期/过期/精选/明日关注）
 freebie-radar weekly --events events.jsonl    # 数据周报
 freebie-radar export --format rss --out feed.xml  # JSON/CSV/RSS 导出供引用
-freebie-radar share --kind no-card            # 免绑卡精选推广帖草稿（真实数据）
+freebie-radar share --kind no-card            # 免绑卡精选推广帖草稿（verified 条目，逐条标注核验日期）
 freebie-radar serve --port 8765               # Radar Live 仪表盘 + API
 freebie-radar setup --has email,github --owned manus,qdrant  # 首次配置入金库+直达清单
 freebie-radar today                           # 今日签到/保活/临期/抢额度一页
 freebie-radar keepalive                       # 官方 API 健康检查保活（你自己的 key）；无端点只提醒
 freebie-radar plan --pure                     # 极致白嫖模式：只留明确免绑卡/无预充值/无自动续费超额/核验未过期
+freebie-radar validate                        # 数据校验：一次报全 schema 错误+过期/陈旧警告（--strict 给 CI，--format json）
 ```
 
 ## Radar Live 仪表盘 / Dashboard
@@ -136,15 +137,15 @@ freebie-radar plan --pure                     # 极致白嫖模式：只留明�
 
 ## 今日雷达：签到 / 保活 / 抢额度
 
-每条福利结构化标注 `keepalive`（`daily-checkin` 每日签到 / `weekly-ping` 每周保活 / `monthly-login` 每月活动 / `expiry-only` 只看到期 / `none` / `unknown` 未核实不猜）与 `grab`（`limited-time` 限时 / `limited-quota` 名额 / `first-come-first-served` 先到先得 / `none` / `unknown`，带时间窗说明）。`setup` 第一次配好绑定条件与已领金库、生成每日直达清单；之后 `today` 一页看清今日签到、周期保活、金库到期、临期与抢额度窗口，点开官方页本人一下。`keepalive` 只对带官方健康检查端点的金库条目用你自己的 key 发轻量 API 读（如 Qdrant `GET /collections`，入金库时 `--health-url` 填你的集群端点），无端点的只提醒——**不自动登录签到、不抢购机器人、不绕验证码**。
+每条福利结构化标注 `keepalive`（`daily-checkin` 每日签到 / `weekly-ping` 每周保活 / `monthly-login` 每月活动 / `expiry-only` 只看到期 / `none` / `unknown` 未核实不猜）与 `grab`（`limited-time` 限时 / `limited-quota` 名额 / `first-come-first-served` 先到先得 / `none` / `unknown`，带时间窗说明）。`setup` 第一次配好绑定条件（保存到金库旁的 config.json，`plan` 自动复用）与已领金库、生成每日直达清单；之后 `today` 一页看清今日签到、周期保活（有已领记录时只显示已领条目）、金库到期、临期与抢额度窗口，点开官方页本人一下。`keepalive` 只对带官方健康检查端点的金库条目用你自己的 key 发轻量 API 读（如 Qdrant `GET /collections`，入金库时 `--health-url` 填你的集群端点），无端点的只提醒——**不自动登录签到、不抢购机器人、不绕验证码**。
 
-## 实时日记与通报 / Diary & alerts
+## 日记与通报 / Diary & alerts
 
-`update --events events.jsonl` 把新增/移除/条件变化追加进本地事件日志；`diary` 生成当日雷达日记，无变化如实写无变化。GitHub Action 每日生成 diary 存 artifact，7 天内截止自动开 issue 通报。
+`update --snapshot snapshot.json --write-snapshot snapshot.json --events events.jsonl` 与上一份本地 snapshot 对比，把新增/移除/字段变化追加进事件日志（只比本地数据，不抓官网正文）；`diary` 生成当日雷达日记，无变化如实写无变化。GitHub Action 每日生成 diary 存 artifact（snapshot/事件经 Actions cache 跨日延续），7 天内截止自动开 issue 通报；仪表盘时间线每分钟自动刷新事件。
 
-## 实时更新 / Staying current
+## 保持更新 / Staying current
 
-`freebie-radar update` 联网核验每条官方链接、列出已过期/30 天内到期条目，并与上一份 snapshot 对比输出新增/删除/变更 diff。仓库带 GitHub Actions 每日定时工作流（`.github/workflows/daily-check.yml`）：跑测试+update，报告存 artifact，链接失败自动开 issue。本地手动跑同样一条命令。
+`freebie-radar update` 联网检查每条官方链接是否可达（HEAD，405 时回退 GET；403 记为存在但受限）、列出已过期/30 天内到期条目，并与上一份本地 snapshot 对比输出新增/删除/变更 diff——它不解析官网正文，额度/条件变化需人工复核后更新数据。仓库带 GitHub Actions 每日定时工作流（`.github/workflows/daily-check.yml`）：跑测试+update，报告存 artifact，链接失败自动开 issue。本地手动跑同样一条命令。
 
 ## 离线金库 / Offline vault
 
@@ -163,11 +164,17 @@ freebie-radar vault expiry --within 30   # 到期/保活提醒
 
 ## 数据 / Data
 
-`data/offers.json`：40 条种子福利（2026-12-07/08 调研提炼），类别：ai-api / ai-compute / ai-agent / ai-subscription / cloud / database / devtools / domain / server / certificate。状态分三档：`verified`（官方/实测有据）、`conditional`（资格门槛）、`unverified`（二手来源，领取前务必核对官方页）。数据同时打包进 wheel（`src/freebie_radar/data/offers.json`，与 `data/offers.json` 由测试保证一致），pip 安装后随处可跑。
+`data/offers.json`：91 条种子福利（2026-12-07/08 调研 + 2026-12-17 官网核验扩库，已取消/退役的福利已剔除），类别：ai-api / ai-compute / ai-agent / ai-subscription / cloud / database / devtools / domain / server / certificate。状态分三档：`verified`（官方/实测有据）、`conditional`（资格门槛）、`unverified`（二手来源，领取前务必核对官方页）。数据同时打包进 wheel（`src/freebie_radar/data/offers.json`，与 `data/offers.json` 由测试保证一致），pip 安装后随处可跑。
 
 ## 贡献 / Contributing
 
-欢迎 PR 加福利条目：必须附官方链接、标注绑卡/资格/截止/保活，额度写清核验日期。见 [CONTRIBUTING.md](CONTRIBUTING.md)。拒绝任何绕过平台规则的"薅法"条目。
+欢迎 PR，三个入口任选其一（细节见 [CONTRIBUTING.md](CONTRIBUTING.md)）：
+
+1. **加新条目**：附官方链接、标注绑卡/资格/截止/保活，额度写清核验日期；改完跑 `freebie-radar validate` 自检（一次报全所有数据问题，不用改一条跑一遍）。
+2. **复核旧条目**（最缺人手）：`freebie-radar validate --stale-days 14` 列出久未复核的条目，去官方页核对额度/绑卡/截止后更新 `verified_date`——13 条绑卡要求仍为 `unknown`，核实任何一条都是真贡献。
+3. **报过期/失效**：发现额度缩水、活动结束、链接失效，开 issue 附官方页证据即可，不必会写代码。
+
+拒绝任何绕过平台规则的"薅法"条目。
 
 ## License
 

@@ -8,7 +8,7 @@
 - License: MIT
 - Language/runtime: Python >= 3.10, zero-dependency core
 - Tests: 40 automated tests
-- Dataset: 40 verified free offers (rechecked 2026-12-17: 35 verified / 5 conditional / 0 unverified; 37 require no bank card), each labelled with quota, binding requirements, region, eligibility, deadline, keepalive rule and verification date
+- Dataset: 91 free offers (83 verified / 8 conditional / 0 unverified; 69 documented no-card, 13 card requirement unconfirmed; per-entry verified_date, 63 checked 2026-12-17, rest 2026-12-07/08/15), each labelled with quota, binding requirements, region, eligibility, deadline, keepalive rule and verification date
 - Automation: a daily GitHub Actions workflow re-checks links and deadlines and opens a report issue when offers expire soon or links break
 
 ## Form factors (one core, four surfaces)
