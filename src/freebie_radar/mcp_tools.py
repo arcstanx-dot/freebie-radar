@@ -118,6 +118,13 @@ def _bindings(args: dict) -> set[str] | None:
     return set(raw)
 
 
+def _bool_arg(args: dict, name: str, default: bool = False) -> bool:
+    value = args.get(name, default)
+    if not isinstance(value, bool):
+        raise ToolError(f"{name} must be a boolean")
+    return value
+
+
 def _within(args: dict) -> int:
     days = args.get("within_days", 30)
     if not isinstance(days, int) or isinstance(days, bool) or days < 0:
@@ -128,7 +135,9 @@ def _within(args: dict) -> int:
 def _offers_markdown(offers: list[dict], title: str) -> str:
     lines = [f"# {title} ({len(offers)})", ""]
     for o in offers:
-        card = "card required" if o["card_required"] else "no card"
+        card = ("no card" if o["card_requirement"] == "none"
+                else "card requirement unconfirmed"
+                if o["card_requirement"] == "unknown" else "card required")
         deadline = f" · deadline {o['deadline']}" if o["deadline"] else ""
         lines.append(f"- **{o['name']}** [{o['category']}] — {o['allowance']} "
                      f"({card}, {o['status']}{deadline}; requires: {', '.join(o['requires'])})")
@@ -158,9 +167,14 @@ def call_tool(name: str, args: dict) -> tuple[dict, str]:
     offers = load_offers()
 
     if name == "list_offers":
-        rows = filter_offers(offers, category=args.get("category"),
-                             no_card=bool(args.get("no_card")),
-                             status=args.get("status"),
+        category, status = args.get("category"), args.get("status")
+        if category is not None and category not in {o["category"] for o in offers}:
+            raise ToolError(f"unknown category: {category}")
+        if status is not None and status not in ("verified", "conditional", "unverified"):
+            raise ToolError(f"unknown status: {status}")
+        rows = filter_offers(offers, category=category,
+                             no_card=_bool_arg(args, "no_card"),
+                             status=status,
                              has_bindings=_bindings(args))
         return ({"count": len(rows), "offers": [_public(o) for o in rows]},
                 _offers_markdown(rows, "Free offers"))
@@ -182,7 +196,10 @@ def call_tool(name: str, args: dict) -> tuple[dict, str]:
                 not isinstance(categories, list)
                 or not all(isinstance(x, str) for x in categories)):
             raise ToolError("categories must be an array of strings")
-        plan = build_plan(offers, has_card=bool(args.get("has_card")),
+        unknown = set(owned) - {o["id"] for o in offers}
+        if unknown:
+            raise ToolError(f"unknown owned offer ids: {sorted(unknown)}")
+        plan = build_plan(offers, has_card=_bool_arg(args, "has_card"),
                           owned=set(owned), categories=categories,
                           has_bindings=_bindings(args))
         count = plan.count("- [ ]")
@@ -201,7 +218,7 @@ def call_tool(name: str, args: dict) -> tuple[dict, str]:
         return structured, "\n".join(lines)
 
     if name == "update_check":
-        offline = args.get("offline", True)
+        offline = _bool_arg(args, "offline", default=True)
         snapshot = None
         if args.get("snapshot_path"):
             path = Path(str(args["snapshot_path"]))
@@ -209,6 +226,9 @@ def call_tool(name: str, args: dict) -> tuple[dict, str]:
                 raise ToolError(f"snapshot not found: {path}")
             try:
                 snapshot = json.loads(path.read_text(encoding="utf-8"))["offers"]
+                if not isinstance(snapshot, list) or \
+                        not all(isinstance(o, dict) and "id" in o for o in snapshot):
+                    raise ValueError("snapshot offers must be a list of objects with id")
             except (ValueError, KeyError, TypeError) as exc:
                 raise ToolError(f"bad snapshot file: {exc}") from exc
         link_results = None if offline else [(o, check_url(o["url"])) for o in offers]
@@ -253,9 +273,12 @@ def _vault_status(args: dict) -> tuple[dict, str]:
         "allowance": e.get("allowance", ""), "expiry": e.get("expiry", ""),
         "keepalive_by": e.get("keepalive_by", ""),
     } for e in entries]
-    due = [{"name": e.get("name", ""), "due_kind": e["due_kind"],
-            "days_left": e["days_left"]}
-           for e in expiring_entries(entries, within_days=days)]
+    try:
+        due = [{"name": e.get("name", ""), "due_kind": e["due_kind"],
+                "days_left": e["days_left"]}
+               for e in expiring_entries(entries, within_days=days)]
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
     lines = [f"# Vault status ({len(public)} entries, secrets masked)", ""]
     lines += [f"- **{e['name']}** [{e['offer_id']}] {e['secret_masked']} "
               f"allowance={e['allowance'] or '-'} expiry={e['expiry'] or '-'} "

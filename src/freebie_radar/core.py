@@ -8,6 +8,8 @@ information. Claiming always happens by the user on the official page.
 from __future__ import annotations
 
 import json
+import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, datetime
 from pathlib import Path
@@ -54,6 +56,8 @@ def default_data_path() -> Path:
 
 def load_offers(path: str | Path | None = None) -> list[dict]:
     data = json.loads(Path(path or default_data_path()).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("offers"), list):
+        raise ValueError("offers.json 顶层必须是含 offers 列表的对象")
     offers = data["offers"]
     validate_offers(offers)
     return offers
@@ -62,12 +66,23 @@ def load_offers(path: str | Path | None = None) -> list[dict]:
 def validate_offers(offers: list[dict]) -> None:
     seen: set[str] = set()
     for offer in offers:
+        if not isinstance(offer, dict):
+            raise ValueError(f"offer 不是对象: {offer!r}")
         missing = REQUIRED_FIELDS - offer.keys()
         if missing:
             raise ValueError(f"{offer.get('id', '?')}: missing fields {sorted(missing)}")
         if offer["id"] in seen:
             raise ValueError(f"duplicate id: {offer['id']}")
         seen.add(offer["id"])
+        for field in ("id", "name", "category", "url", "allowance", "region",
+                      "eligibility", "verified_date", "status", "notes",
+                      "card_requirement"):
+            if not isinstance(offer[field], str) or not offer[field]:
+                raise ValueError(f"{offer.get('id', '?')}: {field} 必须是非空字符串")
+        if not isinstance(offer["card_required"], bool):
+            raise ValueError(f"{offer['id']}: card_required 必须是布尔值")
+        if offer["deadline"] is not None and not isinstance(offer["deadline"], str):
+            raise ValueError(f"{offer['id']}: deadline 必须是日期字符串或 null")
         if offer["status"] not in VALID_STATUS:
             raise ValueError(f"{offer['id']}: bad status {offer['status']}")
         if not str(offer["url"]).startswith("https://"):
@@ -76,6 +91,9 @@ def validate_offers(offers: list[dict]) -> None:
             raise ValueError(f"{offer['id']}: bad card_requirement {offer['card_requirement']}")
         if offer["card_required"] and offer["card_requirement"] == "none":
             raise ValueError(f"{offer['id']}: card_required but card_requirement=none")
+        if not isinstance(offer["requires"], list) or \
+                not all(isinstance(r, str) for r in offer["requires"]):
+            raise ValueError(f"{offer['id']}: requires 必须是字符串列表")
         bad = set(offer["requires"]) - VALID_BINDINGS
         if bad:
             raise ValueError(f"{offer['id']}: bad bindings {sorted(bad)}")
@@ -87,6 +105,8 @@ def validate_offers(offers: list[dict]) -> None:
         if grab["kind"] not in ("none", "unknown") and not grab["window"]:
             raise ValueError(f"{offer['id']}: grab window required for {grab['kind']}")
         hc = offer.get("health_check")
+        if hc is not None and not isinstance(hc, dict):
+            raise ValueError(f"{offer['id']}: bad health_check {hc!r}")
         if hc is not None:
             if hc.get("method") != "GET" or not str(hc.get("url_template", "")).startswith("https://") \
                     or hc.get("auth") not in ("bearer", "api-key", "none"):
@@ -96,12 +116,127 @@ def validate_offers(offers: list[dict]) -> None:
         date.fromisoformat(offer["verified_date"])
 
 
+# Categories currently in the dataset. audit_offers warns (not errors) on a
+# new one, so a typo'd category is caught while real extensions stay possible.
+KNOWN_CATEGORIES = {"ai-agent", "ai-api", "ai-compute", "ai-subscription",
+                    "certificate", "cloud", "database", "devtools", "domain",
+                    "server"}
+
+
+def audit_offers(offers, today: date | None = None, stale_days: int = 30) -> list[dict]:
+    """Collect *all* data problems instead of raising on the first one.
+
+    validate_offers() is the hard gate used when loading; this is the
+    contributor/CI report: schema violations are errors, freshness and
+    smell checks (stale verification, expired-but-listed, duplicate URL,
+    unknown category) are warnings. Returns a list of
+    {"level", "offer_id", "code", "message"} dicts, errors first.
+    """
+    import re
+
+    today = today or date.today()
+    issues: list[dict] = []
+
+    def add(level, offer_id, code, message):
+        issues.append({"level": level, "offer_id": offer_id,
+                       "code": code, "message": message})
+
+    if not isinstance(offers, list):
+        add("error", "?", "not-a-list", "offers 必须是列表")
+        return issues
+    seen_ids: set[str] = set()
+    url_owners: dict[str, str] = {}
+    for offer in offers:
+        if not isinstance(offer, dict):
+            add("error", "?", "not-an-object", f"offer 不是对象: {offer!r}")
+            continue
+        oid = offer.get("id") if isinstance(offer.get("id"), str) else "?"
+        missing = REQUIRED_FIELDS - offer.keys()
+        if missing:
+            add("error", oid, "missing-fields", f"missing fields {sorted(missing)}")
+            continue  # further checks would just cascade
+        if oid in seen_ids:
+            add("error", oid, "duplicate-id", f"duplicate id: {oid}")
+        seen_ids.add(oid)
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", oid):
+            add("error", oid, "bad-id", "id 必须是 kebab-case")
+        for field in ("name", "category", "url", "allowance", "region",
+                      "eligibility", "verified_date", "status", "notes",
+                      "card_requirement"):
+            if not isinstance(offer[field], str) or not offer[field]:
+                add("error", oid, "empty-field", f"{field} 必须是非空字符串")
+        if offer["category"] not in KNOWN_CATEGORIES:
+            add("warning", oid, "unknown-category",
+                f"新类别 {offer['category']!r}（拼写错误？确属新类别请同步 KNOWN_CATEGORIES）")
+        if not isinstance(offer["card_required"], bool):
+            add("error", oid, "bad-card-required", "card_required 必须是布尔值")
+        if offer["status"] not in VALID_STATUS:
+            add("error", oid, "bad-status", f"bad status {offer['status']!r}")
+        if not str(offer["url"]).startswith("https://"):
+            add("error", oid, "non-https-url", "url must be https (official page only)")
+        elif offer["url"] in url_owners:
+            add("warning", oid, "duplicate-url",
+                f"url 与 {url_owners[offer['url']]} 相同（同厂商多产品可接受，请确认非复制粘贴错误）")
+        else:
+            url_owners[offer["url"]] = oid
+        if offer["card_requirement"] not in VALID_CARD_REQUIREMENT:
+            add("error", oid, "bad-card-requirement",
+                f"bad card_requirement {offer['card_requirement']!r}")
+        elif offer["card_required"] is True and offer["card_requirement"] == "none":
+            add("error", oid, "card-contradiction",
+                "card_required but card_requirement=none")
+        if not isinstance(offer["requires"], list) or \
+                not all(isinstance(r, str) for r in offer["requires"]):
+            add("error", oid, "bad-requires", "requires 必须是字符串列表")
+        else:
+            bad = set(offer["requires"]) - VALID_BINDINGS
+            if bad:
+                add("error", oid, "bad-bindings", f"bad bindings {sorted(bad)}")
+        ka, grab = offer["keepalive"], offer["grab"]
+        if not isinstance(ka, dict) or ka.get("kind") not in VALID_KEEPALIVE \
+                or not isinstance(ka.get("note"), str):
+            add("error", oid, "bad-keepalive", f"bad keepalive {ka!r}")
+        if not isinstance(grab, dict) or grab.get("kind") not in VALID_GRAB \
+                or not isinstance(grab.get("window"), str):
+            add("error", oid, "bad-grab", f"bad grab {grab!r}")
+        elif grab["kind"] not in ("none", "unknown") and not grab["window"]:
+            add("error", oid, "grab-window-missing",
+                f"grab window required for {grab['kind']}")
+        verified = deadline = None
+        try:
+            verified = date.fromisoformat(offer["verified_date"])
+        except (ValueError, TypeError):
+            add("error", oid, "bad-verified-date",
+                f"verified_date 不是 YYYY-MM-DD: {offer['verified_date']!r}")
+        if offer["deadline"] is not None:
+            try:
+                deadline = date.fromisoformat(offer["deadline"])
+            except (ValueError, TypeError):
+                add("error", oid, "bad-deadline",
+                    f"deadline 不是 YYYY-MM-DD 或 null: {offer['deadline']!r}")
+        if verified is not None:
+            age = (today - verified).days
+            if age < 0:
+                add("warning", oid, "verified-in-future",
+                    f"verified_date {verified} 在未来")
+            elif age > stale_days:
+                add("warning", oid, "stale-verification",
+                    f"已 {age} 天未复核（verified_date {verified}，阈值 {stale_days} 天）")
+        if deadline is not None and deadline < today:
+            add("warning", oid, "expired-listed",
+                f"deadline {deadline} 已过期但仍在清单中（确认延期或下架）")
+    issues.sort(key=lambda i: (i["level"] != "error", i["offer_id"], i["code"]))
+    return issues
+
+
 def filter_offers(offers, category=None, no_card=False, status=None, has_bindings=None):
     out = offers
     if category:
         out = [o for o in out if o["category"] == category]
     if no_card:
-        out = [o for o in out if not o["card_required"]]
+        # Only documented no-card; card_requirement=unknown is NOT no-card.
+        out = [o for o in out if o["card_requirement"] == "none"
+               and not o["card_required"]]
     if status:
         out = [o for o in out if o["status"] == status]
     if has_bindings is not None:
@@ -135,8 +270,11 @@ def search_offers(offers, keyword: str):
     return [
         o for o in offers
         if kw in o["name"].lower()
+        or kw in o["id"].lower()
         or kw in o["category"].lower()
         or kw in o["allowance"].lower()
+        or kw in o["eligibility"].lower()
+        or kw in o["region"].lower()
         or kw in o["notes"].lower()
     ]
 
@@ -161,7 +299,10 @@ def build_plan(offers, has_card: bool = False, owned: set[str] | None = None,
     if pure:
         picks = pure_offers(picks)
     if not has_card:
-        picks = [o for o in picks if not o["card_required"]]
+        # Unknown card requirement might still demand a card: exclude it
+        # from a no-card plan instead of labelling it no-card.
+        picks = [o for o in picks if o["card_requirement"] == "none"
+                 and not o["card_required"]]
     if categories:
         picks = [o for o in picks if o["category"] in categories]
     if has_bindings is not None:
@@ -188,13 +329,27 @@ def build_plan(offers, has_card: bool = False, owned: set[str] | None = None,
     return "\n".join(lines)
 
 
-def check_url(url: str, timeout: float = 8.0) -> tuple[bool, str]:
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "freebie-radar/0.1"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return True, str(resp.status)
-    except Exception as exc:  # network errors are data, not crashes
-        return False, f"{type(exc).__name__}: {exc}"
+def check_url(url: str, timeout: float = 8.0, opener=None) -> tuple[bool, str]:
+    """Reachability only (not offer validity). HEAD first; servers that
+    reject HEAD (405/501) get a GET retry; 401/403/429 mean the page
+    exists but is bot-/auth-restricted, reported as reachable-restricted
+    rather than dead."""
+    open_fn = opener or urllib.request.urlopen
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(url, method=method,
+                                     headers={"User-Agent": "freebie-radar/0.1"})
+        try:
+            with open_fn(req, timeout=timeout) as resp:
+                return True, str(resp.status)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (405, 501) and method == "HEAD":
+                continue
+            if exc.code in (401, 403, 429):
+                return True, f"HTTP {exc.code} (exists, access restricted)"
+            return False, f"HTTP {exc.code}"
+        except Exception as exc:  # network errors are data, not crashes
+            return False, f"{type(exc).__name__}: {exc}"
+    return False, "unreachable"
 
 
 def diff_offers(old: list[dict], new: list[dict]) -> dict:
@@ -203,7 +358,9 @@ def diff_offers(old: list[dict], new: list[dict]) -> dict:
     new_by = {o["id"]: o for o in new}
     changed = []
     for oid in sorted(old_by.keys() & new_by.keys()):
-        fields = [f for f in new_by[oid] if old_by[oid].get(f) != new_by[oid].get(f)]
+        missing = object()
+        fields = [f for f in sorted(old_by[oid].keys() | new_by[oid].keys())
+                  if old_by[oid].get(f, missing) != new_by[oid].get(f, missing)]
         if fields:
             changed.append({"id": oid, "fields": fields})
     return {
@@ -227,7 +384,8 @@ def update_report(offers, link_results=None, snapshot=None, today=None) -> str:
     lines.append(f"## Expired entries: {len(expired)}")
     lines += [f"- {o['name']} deadline {o['deadline']}" for o in expired]
     lines.append("")
-    soon = expiring_offers(offers, within_days=30, today=today)
+    soon = [o for o in expiring_offers(offers, within_days=30, today=today)
+            if o["days_left"] >= 0]
     lines.append("## Expiring within 30 days")
     lines += [f"- {o['name']}: {o['deadline']} ({o['days_left']} days left)" for o in soon]
     lines.append("")
@@ -288,10 +446,14 @@ def score_offer(offer, has_bindings=None, today=None):
 
 
 def ranked_offers(offers, has_bindings=None, today=None):
+    today = today or date.today()
     rows = []
     for o in offers:
         score, reasons = score_offer(o, has_bindings=has_bindings, today=today)
-        rows.append({**o, "score": score, "reasons": reasons})
+        days_left = ((date.fromisoformat(o["deadline"]) - today).days
+                     if o["deadline"] else None)
+        rows.append({**o, "score": score, "reasons": reasons,
+                     "days_left": days_left})
     return sorted(rows, key=lambda o: (-o["score"], o["name"]))
 
 
@@ -313,19 +475,25 @@ def export_offers(offers, fmt: str = "json", today=None) -> str:
         buf = io.StringIO()
         w = csv.DictWriter(buf, fieldnames=_EXPORT_FIELDS, extrasaction="ignore")
         w.writeheader()
+        def safe(v):
+            # Neutralise spreadsheet formula injection from data fields.
+            return "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
         for o in offers:
-            w.writerow({**o, "requires": ";".join(o["requires"]),
-                        "keepalive_kind": o["keepalive"]["kind"],
-                        "keepalive_note": o["keepalive"]["note"],
-                        "grab_kind": o["grab"]["kind"],
-                        "grab_window": o["grab"]["window"]})
+            w.writerow({k: safe(v) for k, v in
+                        {**o, "requires": ";".join(o["requires"]),
+                         "keepalive_kind": o["keepalive"]["kind"],
+                         "keepalive_note": o["keepalive"]["note"],
+                         "grab_kind": o["grab"]["kind"],
+                         "grab_window": o["grab"]["window"]}.items()})
         return buf.getvalue()
     if fmt == "rss":
         from email.utils import format_datetime
         from xml.sax.saxutils import escape
         items = []
         for o in offers:
-            pub = format_datetime(datetime.fromisoformat(o["verified_date"]))
+            from datetime import timezone
+            pub = format_datetime(datetime.fromisoformat(o["verified_date"])
+                                  .replace(tzinfo=timezone.utc))
             desc = (f"{o['allowance']} · card: {o['card_requirement']} · "
                     f"status: {o['status']}" + (f" · deadline {o['deadline']}" if o["deadline"] else ""))
             items.append(f"    <item><title>{escape(o['name'])} ({escape(o['category'])})</title>"
@@ -333,7 +501,8 @@ def export_offers(offers, fmt: str = "json", today=None) -> str:
                          f"<pubDate>{pub}</pubDate><description>{escape(desc)}</description></item>")
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
                 f"<title>FreebieRadar 白嫖雷达</title><link>https://github.com/arcstanx-dot/freebie-radar</link>"
-                f"<description>Official free tiers/credits, verified {today.isoformat()}</description>\n"
+                f"<description>Official free tiers/credits, generated {today.isoformat()}; "
+                f"each entry carries its own verified_date</description>\n"
                 + "\n".join(items) + "\n</channel></rss>\n")
     raise ValueError(f"unknown export format: {fmt} (use json/csv/rss)")
 
@@ -346,6 +515,7 @@ def append_events(path, diff: dict, today=None) -> int:
             + [{"date": today, "type": "changed", "id": c["id"], "fields": c["fields"]}
                for c in diff["changed"]])
     if rows:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as fh:
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -356,19 +526,35 @@ def read_events(path) -> list[dict]:
     p = Path(path)
     if not p.exists():
         return []
-    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue  # torn last line from an interrupted append: skip it
+        if isinstance(row, dict) and row.get("date") and row.get("id"):
+            rows.append(row)
+    return rows
 
 
 def weekly_report(offers, events=None, today=None) -> str:
     today = today or date.today()
     from datetime import timedelta
     since = today - timedelta(days=7)
-    recent = [e for e in (events or []) if date.fromisoformat(e["date"]) >= since]
+    recent = []
+    for e in events or []:
+        try:
+            if date.fromisoformat(e["date"]) >= since:
+                recent.append(e)
+        except (KeyError, TypeError, ValueError):
+            continue
     by_id = {o["id"]: o for o in offers}
     soon = expiring_offers(offers, within_days=30, today=today)
     expired = [o for o in offers if o["deadline"] and date.fromisoformat(o["deadline"]) < today]
     picks = [o for o in ranked_offers(offers, today=today)
-             if o["card_requirement"] == "none"][:8]
+             if o["card_requirement"] == "none" and o["status"] == "verified"][:8]
     lines = [f"# 📡 白嫖雷达数据周报 {today.isoformat()}", "",
              f"库内 {len(offers)} 条 · 免绑卡 {sum(1 for o in offers if o['card_requirement']=='none')} 条 · "
              f"已核验 {sum(1 for o in offers if o['status']=='verified')} 条", "",
@@ -399,9 +585,10 @@ def share_post(offers, kind: str = "no-card", today=None) -> str:
         body = [f"{i}. **{o['name']}** — {o['allowance']}，{o['deadline']} 截止（剩 {o['days_left']} 天）\n   {o['url']}"
                 for i, o in enumerate(rows, 1)] or ["暂无临期条目。"]
     elif kind == "no-card":
-        rows = [o for o in ranked_offers(offers, today=today) if o["card_requirement"] == "none"][:10]
-        title = f"🎁 不用绑卡的免费权益精选（{today.isoformat()} 核验）"
-        body = [f"{i}. **{o['name']}** — {o['allowance']}（需绑定: {','.join(o['requires'])}）\n   {o['url']}"
+        rows = [o for o in ranked_offers(offers, today=today)
+                if o["card_requirement"] == "none" and o["status"] == "verified"][:10]
+        title = f"🎁 不用绑卡的免费权益精选（{today.isoformat()} 生成，逐条标注核验日期）"
+        body = [f"{i}. **{o['name']}** — {o['allowance']}（需绑定: {','.join(o['requires'])}；核验 {o['verified_date']}）\n   {o['url']}"
                 for i, o in enumerate(rows, 1)]
     else:
         raise ValueError(f"unknown share kind: {kind} (use no-card/expiring)")
@@ -420,7 +607,7 @@ def diary_report(offers, events=None, today=None) -> str:
     urgent = [o for o in soon if o["days_left"] <= 7]
     expired = [o for o in offers if o["deadline"] and date.fromisoformat(o["deadline"]) < today]
     picks = [o for o in ranked_offers(offers, today=today)
-             if o["card_requirement"] == "none"][:5]
+             if o["card_requirement"] == "none" and o["status"] == "verified"][:5]
     tomorrow = today + timedelta(days=1)
     watch = [o for o in offers if o["deadline"] == tomorrow.isoformat()]
     def fmt(e):
@@ -464,13 +651,23 @@ def today_tasks(offers, vault_entries=None, today=None, within_days: int = 7) ->
     today = today or date.today()
     by_id = {o["id"]: o for o in offers}
     owned_ids = {e.get("offer_id") for e in (vault_entries or []) if e.get("offer_id")}
-    checkin = [o for o in offers if o["keepalive"]["kind"] == "daily-checkin"]
-    periodic = [o for o in offers if o["keepalive"]["kind"] in ("weekly-ping", "monthly-login")]
+    def _live(o):
+        return not o["deadline"] or date.fromisoformat(o["deadline"]) >= today
+    # Once the user has claimed offers (vault/config), today tasks are
+    # personal: only owned check-in/keepalive. No owned set = discovery.
+    checkin = [o for o in offers if o["keepalive"]["kind"] == "daily-checkin"
+               and _live(o) and (not owned_ids or o["id"] in owned_ids)]
+    periodic = [o for o in offers if o["keepalive"]["kind"] in ("weekly-ping", "monthly-login")
+                and _live(o) and (not owned_ids or o["id"] in owned_ids)]
     due = []
     for e in vault_entries or []:
         for field, label in (("keepalive_by", "保活到期"), ("expiry", "权益到期")):
             if e.get(field):
-                days = (date.fromisoformat(e[field]) - today).days
+                try:
+                    days = (date.fromisoformat(e[field]) - today).days
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(
+                        f"{e.get('name', '?')}: {field} 不是合法日期 {e[field]!r}") from exc
                 if days <= within_days:
                     due.append({"name": e["name"], "offer_id": e.get("offer_id", ""),
                                 "kind": label, "date": e[field], "days_left": days,
@@ -513,41 +710,86 @@ def today_report(offers, vault_entries=None, today=None, within_days: int = 7) -
     return "\n".join(lines) + "\n"
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
 def _health_request(entry, offer):
-    """(url, headers) for an official-API health read, or None = remind only."""
+    """(url, headers) for an official-API health read, or None = remind only.
+
+    The URL is parsed, not prefix-matched: https anywhere, http only to a
+    literal loopback host (so http://localhost.evil.example is rejected).
+    Credentials in the URL and CR/LF in the secret are refused, so a bad
+    entry can never smuggle the secret into a header or a report.
+    """
     url = (entry.get("health_url") or "").strip()
     auth = (entry.get("health_auth") or "").strip()
-    if not url and offer and offer.get("health_check"):
-        return None  # template needs the user's own cluster host; remind instead
     if not url:
         return None
-    if not (url.startswith("https://") or url.startswith("http://127.0.0.1")
-            or url.startswith("http://localhost")):
-        raise ValueError(f"{entry['name']}: health_url 必须是官方 https 端点")
+    parts = urllib.parse.urlparse(url)
+    if parts.username or parts.password:
+        raise ValueError(f"{entry['name']}: health_url 不能内嵌账号密码")
+    if parts.scheme == "https" and parts.hostname:
+        pass
+    elif parts.scheme == "http" and parts.hostname in _LOOPBACK_HOSTS:
+        pass
+    else:
+        raise ValueError(f"{entry['name']}: health_url 必须是官方 https 端点"
+                         "（http 仅限本机回环地址）")
     if not auth and offer and offer.get("health_check"):
         auth = offer["health_check"]["auth"]
+    if auth not in ("", "none", "bearer", "api-key"):
+        raise ValueError(f"{entry['name']}: health_auth 只能是 bearer/api-key/none")
     headers = {"User-Agent": "freebie-radar-keepalive/0.2"}
     secret = entry.get("secret", "")
-    if auth == "bearer" and secret:
-        headers["Authorization"] = f"Bearer {secret}"
-    elif auth == "api-key" and secret:
-        headers["api-key"] = secret
-    elif auth not in ("", "none", "bearer", "api-key"):
-        raise ValueError(f"{entry['name']}: health_auth 只能是 bearer/api-key/none")
+    if auth in ("bearer", "api-key") and secret:
+        if any(c in secret for c in "\r\n"):
+            raise ValueError(f"{entry['name']}: secret 含换行，拒绝发送")
+        headers["Authorization" if auth == "bearer" else "api-key"] = \
+            f"Bearer {secret}" if auth == "bearer" else secret
     return url, headers
+
+
+class _NoCredentialRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward credentials across origins or https->http downgrades."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlparse(req.full_url)
+        new = urllib.parse.urlparse(newurl)
+        has_cred = any(k.lower() in ("authorization", "api-key")
+                       for k in req.headers)
+        same_origin = (old.scheme, old.hostname, old.port) == \
+            (new.scheme, new.hostname, new.port)
+        if has_cred and not same_origin:
+            raise ValueError("保活端点跨源重定向，已拒绝转发凭据")
+        if old.scheme == "https" and new.scheme != "https":
+            raise ValueError("保活端点 https 降级重定向，已拒绝")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _sanitize_detail(exc, secret=""):
+    text = f"{type(exc).__name__}: {exc}"
+    if secret:
+        text = text.replace(secret, "****")
+    return " ".join(text.split())[:200]
 
 
 def run_keepalive(entries, offers, timeout: float = 10.0, opener=None, dry_run: bool = False) -> dict:
     """Lightweight official-API reads with the user's own key; others remind.
 
     Returns {checked:[{name,url,ok,detail}], reminders:[{name,reason,url}]}.
-    Secrets are never included in results.
+    Secrets are never included in results, including error details. One
+    bad entry fails alone instead of aborting the whole run.
     """
     by_id = {o["id"]: o for o in offers}
     checked, reminders = [], []
     for e in entries:
         offer = by_id.get(e.get("offer_id"))
-        target = _health_request(e, offer)
+        try:
+            target = _health_request(e, offer)
+        except ValueError as exc:
+            checked.append({"name": e["name"], "url": "", "ok": False,
+                            "detail": _sanitize_detail(exc, e.get("secret", ""))})
+            continue
         if target is None:
             reason = (keepalive_text(offer) if offer else "无官方健康检查端点记录")
             if offer and offer.get("health_check"):
@@ -562,13 +804,16 @@ def run_keepalive(entries, offers, timeout: float = 10.0, opener=None, dry_run: 
             continue
         req = urllib.request.Request(url, method="GET", headers=headers)
         try:
-            open_fn = opener or urllib.request.urlopen
+            if opener is not None:
+                open_fn = opener
+            else:
+                open_fn = urllib.request.build_opener(_NoCredentialRedirect()).open
             with open_fn(req, timeout=timeout) as resp:
                 checked.append({"name": e["name"], "url": url,
                                 "ok": 200 <= resp.status < 300, "detail": f"HTTP {resp.status}"})
         except Exception as exc:
             checked.append({"name": e["name"], "url": url, "ok": False,
-                            "detail": f"{type(exc).__name__}: {exc}"})
+                            "detail": _sanitize_detail(exc, e.get("secret", ""))})
     return {"checked": checked, "reminders": reminders}
 
 

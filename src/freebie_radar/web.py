@@ -37,9 +37,9 @@ def _parse_bindings(raw: str):
 
 
 def _bool(raw, name):
-    if raw in (None, "", "0", "false"):
+    if raw in (None, "", "0") or (isinstance(raw, str) and raw.lower() == "false"):
         return False
-    if raw in ("1", "true"):
+    if raw == "1" or (isinstance(raw, str) and raw.lower() == "true"):
         return True
     raise ValueError(f"{name} 只能是 1/0/true/false")
 
@@ -118,8 +118,9 @@ def handle_api(path: str, query: dict, offers, events=None, today=None):
         if path == "/api/events":
             limit = _int_range(q.get("limit"), "limit", 1, 500, 100)
             by_id = {o["id"]: o["name"] for o in offers}
-            rows = [{**e, "name": by_id.get(e["id"], e["id"])}
-                    for e in sorted(events or [], key=lambda e: e["date"], reverse=True)]
+            rows = [{**e, "name": by_id.get(e.get("id"), e.get("id", "?"))}
+                    for e in sorted(events or [], key=lambda e: e.get("date", ""),
+                                    reverse=True)]
             return 200, {"count": len(rows), "events": rows[:limit]}
         return 404, {"error": f"未知接口 {path}"}
     except ValueError as exc:
@@ -284,7 +285,7 @@ async function load(){
   if(!r.ok)throw new Error(d.error||r.status);
   $('count').textContent='共 '+d.count+' 条（按资格评分排序）'+($('pure').checked?' · 极致白嫖模式':'');
   $('grid').innerHTML=d.offers.length?d.offers.map((o,i)=>{
-   const soon=o.deadline&&((new Date(o.deadline)-Date.now())/864e5<=30)&&((new Date(o.deadline)-Date.now())>=0);
+   const soon=o.days_left!=null&&o.days_left>=0&&o.days_left<=30;
    return `<article class="card${soon?' soon':''}" style="animation-delay:${Math.min(i,18)*45}ms">
    <span class="score">${o.score}<small>资格分</small></span>
    <h3>${esc(o.name)}</h3><div class="allow">${esc(o.allowance)}</div>
@@ -321,13 +322,17 @@ async function init(){
   document.querySelectorAll('.stat b').forEach(el=>countUp(el,+el.dataset.n));
   Object.keys(s.categories).sort().forEach(c=>{const o=document.createElement('option');
    o.value=c;o.textContent=c+' ('+s.categories[c]+')';$('cat').appendChild(o)});
-  $('timeline').innerHTML=ev.events.length?ev.events.map((e,i)=>
-   `<div style="animation-delay:${Math.min(i,14)*60}ms"><small>${esc(e.date)}</small> ${{added:'🆕 新增',removed:'🗑 移除',changed:'🔄 变化'}[e.type]||esc(e.type)}
-    <b>${esc(e.name)}</b>${e.fields?'（'+esc(e.fields.join(', '))+'）':''}</div>`).join('')
-   :'<div>暂无变化事件。运行 update --events events.jsonl 后这里实时通报新增/过期/条件变化。</div>';
+  renderTimeline(ev);
  }catch(e){$('today').innerHTML='<div class="empty">⚠️ 今日任务加载失败：'+esc(e.message)+'</div>'}
  load();
 }
+function renderTimeline(ev){
+  $('timeline').innerHTML=ev.events.length?ev.events.map((e,i)=>
+   `<div style="animation-delay:${Math.min(i,14)*60}ms"><small>${esc(e.date)}</small> ${{added:'🆕 新增',removed:'🗑 移除',changed:'🔄 变化'}[e.type]||esc(e.type)}
+    <b>${esc(e.name)}</b>${e.fields?'（'+esc(e.fields.join(', '))+'）':''}</div>`).join('')
+   :'<div>暂无变化事件。运行 update --events events.jsonl 后这里通报新增/过期/条件变化（每分钟自动刷新）。</div>'}
+async function refreshTimeline(){try{renderTimeline(await(await fetch('/api/events')).json())}catch(e){}}
+setInterval(refreshTimeline,60000);
 let debounce;const reload=()=>{clearTimeout(debounce);debounce=setTimeout(load,180)};
 ['q','cat','nocard','pure'].forEach(id=>$(id).addEventListener('input',reload));
 document.querySelectorAll('.bind').forEach(x=>x.addEventListener('change',load));
@@ -338,7 +343,8 @@ document.addEventListener('keydown',e=>{
 $('planBtn').onclick=async()=>{
  const has=[...document.querySelectorAll('.bind:checked')].map(x=>x.value).join(',');
  $('plan').textContent='生成中…';
- const d=await(await fetch('/api/plan?has='+has+($('pure').checked?'&pure=1':''))).json();
+ const hasCard=document.querySelector('.bind[value="bank-card"]').checked?'&has_card=1':'';
+ const d=await(await fetch('/api/plan?has='+has+hasCard+($('pure').checked?'&pure=1':''))).json();
  $('plan').textContent=d.plan_markdown||('⚠️ '+d.error);};
 init();
 </script></body></html>"""
@@ -347,19 +353,32 @@ init();
 _events_lock = threading.Lock()
 
 
-def make_handler(offers, events_path=None):
+_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+def make_handler(offers, events_path=None, bind_host="127.0.0.1"):
     class Handler(BaseHTTPRequestHandler):
         server_version = "FreebieRadar/0.2"
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if bind_host in _LOOPBACK:
+                # DNS-rebinding guard: a public site resolving to 127.0.0.1
+                # still sends its own Host header.
+                host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+                if host and host not in _LOOPBACK:
+                    self._send(403, json.dumps({"error": "forbidden host"}).encode(),
+                               "application/json; charset=utf-8", cache="no-store")
+                    return
             try:
                 if parsed.path == "/":
                     self._send(200, dashboard_html().encode(), "text/html; charset=utf-8",
                                cache="no-cache")
                 elif parsed.path.startswith("/api/"):
-                    with _events_lock:  # event file may be appended by update runs
-                        events = read_events(events_path) if events_path else []
+                    events = []
+                    if parsed.path == "/api/events" and events_path:
+                        with _events_lock:  # may be appended by update runs
+                            events = read_events(events_path)
                     status, payload = handle_api(parsed.path, parse_qs(parsed.query),
                                                  offers, events)
                     self._send(status, json.dumps(payload, ensure_ascii=False).encode(),
@@ -387,6 +406,11 @@ def make_handler(offers, events_path=None):
             self.send_header("Cache-Control", cache)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; script-src 'unsafe-inline'; "
+                             "style-src 'unsafe-inline'; img-src 'self' data:; "
+                             "frame-ancestors 'none'")
             self.end_headers()
             if body:
                 self.wfile.write(body)
@@ -399,7 +423,8 @@ def make_handler(offers, events_path=None):
 
 def serve(offers, host="127.0.0.1", port=8765, events_path=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    server = ThreadingHTTPServer((host, port), make_handler(offers, events_path))
+    server = ThreadingHTTPServer((host, port),
+                                 make_handler(offers, events_path, bind_host=host))
     server.daemon_threads = True
     print(f"📡 Radar Live dashboard: http://{host}:{port}  (Ctrl+C 停止)")
     try:

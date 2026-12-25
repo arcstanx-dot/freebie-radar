@@ -5,11 +5,11 @@ import argparse
 import sys
 
 from .core import (
-    append_events, build_plan, check_url, diary_report, diff_offers,
-    expiring_offers, export_offers, filter_offers, grab_text, keepalive_report,
-    keepalive_text, load_offers, pure_offers, read_events, run_keepalive,
-    search_offers, setup_links, share_post, today_report, update_report,
-    weekly_report,
+    append_events, audit_offers, build_plan, check_url, default_data_path,
+    diary_report, diff_offers, expiring_offers, export_offers, filter_offers,
+    grab_text, keepalive_report, keepalive_text, load_offers, pure_offers,
+    read_events, run_keepalive, search_offers, setup_links, share_post,
+    today_report, update_report, weekly_report,
 )
 
 
@@ -18,13 +18,32 @@ def _print_offers(offers) -> None:
         print("No offers match.")
         return
     for o in offers:
-        card = "card" if o["card_required"] else "no-card"
+        card = ("no-card" if o["card_requirement"] == "none"
+                else "card-unknown" if o["card_requirement"] == "unknown"
+                else "card")
         deadline = f" until {o['deadline']}" if o["deadline"] else ""
         print(f"[{o['category']}] {o['name']} — {o['allowance']} ({card}, {o['status']}{deadline}; requires: {','.join(o['requires'])}; {keepalive_text(o)}; {grab_text(o)})")
         print(f"    {o['url']}")
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _run(argv)
+    except FileNotFoundError as exc:
+        print(f"找不到文件: {exc.filename}。检查 --data 路径，或先在仓库根目录运行。",
+              file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"数据/参数有误: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"系统错误: {exc}", file=sys.stderr)
+        return 2
+    except BrokenPipeError:
+        return 0
+
+
+def _run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="freebie-radar",
         description="Discover official free tiers/credits/perks and build your own claim plan. "
@@ -49,11 +68,21 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--offline", action="store_true", help="skip network checks")
     p_check.add_argument("--category")
 
+    p_val = sub.add_parser("validate",
+                           help="数据校验: report ALL schema errors + stale/expired warnings")
+    p_val.add_argument("--stale-days", type=int, default=30,
+                       help="verified_date older than this many days warns (default 30)")
+    p_val.add_argument("--format", choices=["text", "json"], default="text")
+    p_val.add_argument("--strict", action="store_true",
+                       help="warnings also fail (exit 1), for CI")
+
     p_plan = sub.add_parser("plan", help="generate a markdown claim checklist")
     p_plan.add_argument("--has-card", action="store_true")
     p_plan.add_argument("--owned", default="", help="comma-separated offer ids you already have")
     p_plan.add_argument("--category", action="append", dest="categories")
     p_plan.add_argument("--has", default="", help="bindings you have, e.g. email,github (filters plan)")
+    p_plan.add_argument("--vault-path", default="",
+                        help="locate saved setup config (bindings) next to the vault")
     p_plan.add_argument("--pure", action="store_true",
                         help="极致白嫖模式: only documented no-card, no prepay, no auto-renew/overage, verified, unexpired")
 
@@ -131,6 +160,10 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--events", default="events.jsonl")
 
     args = parser.parse_args(argv)
+    if args.command == "vault":  # vault works even if offers data is broken
+        return _vault(args)
+    if args.command == "validate":  # must run on broken data, so no load_offers gate
+        return _validate(args)
     offers = load_offers(args.data)
 
     if args.command == "list":
@@ -152,11 +185,25 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if bad else 0
     elif args.command == "plan":
         owned = {s.strip() for s in args.owned.split(",") if s.strip()}
+        has = {x.strip() for x in args.has.split(",") if x.strip()}
+        if not has:
+            saved = _load_config(args.vault_path).get("bindings")
+            if saved is not None:
+                has = set(saved)
+                print(f"（使用 setup 保存的绑定条件: {','.join(sorted(has)) or '无'}；"
+                      "--has 可覆盖）", file=sys.stderr)
+                print(build_plan(offers, has_card=args.has_card, owned=owned,
+                                 categories=args.categories, has_bindings=has,
+                                 pure=args.pure))
+                return 0
         print(build_plan(offers, has_card=args.has_card, owned=owned, categories=args.categories,
-                         has_bindings={x.strip() for x in args.has.split(",") if x.strip()} or None,
+                         has_bindings=has or None,
                          pure=args.pure))
     elif args.command == "expiring":
-        rows = expiring_offers(offers, within_days=args.within)
+        if args.within < 0:
+            raise ValueError("--within 不能为负数")
+        rows = [o for o in expiring_offers(offers, within_days=args.within)
+                if o["days_left"] >= 0]
         if not rows:
             print(f"Nothing expiring within {args.within} days.")
         for o in rows:
@@ -172,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.snapshot:
             snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))["offers"]
         report = update_report(offers, link_results=link_results, snapshot=snapshot)
+        if args.events and snapshot is None:
+            print("⚠️ --events 需要配合 --snapshot 才能算出变化事件，本次未追加。",
+                  file=sys.stderr)
         if args.events and snapshot is not None:
             n = append_events(args.events, diff_offers(snapshot, offers))
             print(f"Appended {n} change events to {args.events}")
@@ -202,7 +252,12 @@ def main(argv: list[str] | None = None) -> int:
             print(text)
     elif args.command == "today":
         from pathlib import Path
+        if args.within < 0:
+            raise ValueError("--within 不能为负数")
         entries = [] if args.no_vault else _load_vault_entries(args.vault_path)
+        if not entries and not args.no_vault:
+            owned_cfg = _load_config(args.vault_path).get("owned") or []
+            entries = [{"name": oid, "offer_id": oid} for oid in owned_cfg]
         text = today_report(offers, entries, within_days=args.within)
         if args.out:
             Path(args.out).write_text(text, encoding="utf-8"); print(f"Written to {args.out}")
@@ -220,10 +275,43 @@ def main(argv: list[str] | None = None) -> int:
         return _wizard(offers)
     elif args.command == "serve":
         from .web import serve
+        if args.host not in ("127.0.0.1", "localhost", "::1"):
+            print(f"⚠️ 仪表盘将监听 {args.host}（非本机）：无鉴权，"
+                  "同网络设备可读福利与事件数据。", file=sys.stderr)
         return serve(offers, host=args.host, port=args.port, events_path=args.events)
-    elif args.command == "vault":
-        return _vault(args)
     return 0
+
+
+def _validate(args) -> int:
+    import json
+    from pathlib import Path
+
+    if args.stale_days < 0:
+        raise ValueError("--stale-days 不能为负数")
+    path = Path(args.data) if args.data else default_data_path()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"❌ {path} 不是合法 JSON: {exc}", file=sys.stderr)
+        return 1
+    offers = data.get("offers") if isinstance(data, dict) else None
+    issues = audit_offers(offers, stale_days=args.stale_days)
+    errors = [i for i in issues if i["level"] == "error"]
+    warnings = [i for i in issues if i["level"] == "warning"]
+    count = len(offers) if isinstance(offers, list) else 0
+    if args.format == "json":
+        print(json.dumps({"data": str(path), "offers": count,
+                          "errors": len(errors), "warnings": len(warnings),
+                          "issues": issues}, ensure_ascii=False, indent=2))
+    else:
+        for i in issues:
+            mark = "❌" if i["level"] == "error" else "⚠️"
+            print(f"{mark} [{i['offer_id']}] {i['code']}: {i['message']}")
+        print(f"{count} offers · {len(errors)} errors · {len(warnings)} warnings "
+              f"(stale threshold {args.stale_days}d) — {path}")
+        if not issues:
+            print("✅ 数据干净：无 schema 错误、无过期/陈旧警告。")
+    return 1 if errors or (args.strict and warnings) else 0
 
 
 _WIZARD_BINDINGS = [("email", "邮箱"), ("phone", "手机"), ("real-name", "实名"),
@@ -248,7 +336,7 @@ def _wizard(offers, input_fn=input) -> int:
             print("\n已取消。")
             return 130
     bindings, has_card = wizard_answers(answers)
-    print(build_plan(offers, has_card=has_card, has_bindings=bindings or None))
+    print(build_plan(offers, has_card=has_card, has_bindings=bindings))
     print("提示：领取在官方页面本人完成；freebie-radar serve 可开仪表盘。")
     return 0
 
@@ -267,6 +355,57 @@ def _load_vault_entries(vault_path: str = "", required: bool = False):
         return []
     password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass("Vault password: ")
     return load_vault(path, password)
+
+
+def _config_path(vault_path: str = ""):
+    from pathlib import Path
+
+    from .vault import default_vault_path
+
+    vault = Path(vault_path) if vault_path else default_vault_path()
+    return vault.parent / "config.json"
+
+
+def _load_config(vault_path: str = "") -> dict:
+    import json
+
+    path = _config_path(vault_path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_config(vault_path: str, bindings, owned) -> None:
+    import json
+
+    path = _config_path(vault_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(
+        {"bindings": sorted(bindings), "owned": list(owned)},
+        ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _vault_password(path, non_interactive: bool = False) -> str:
+    """Env first; prompt otherwise. New vaults get a confirmation prompt
+    so a typo does not lock the user out of their own credentials."""
+    import getpass
+    import os
+
+    password = os.environ.get("FREEBIE_VAULT_PASSWORD")
+    if password:
+        return password
+    if non_interactive:
+        raise ValueError("非交互模式需要先设置环境变量 FREEBIE_VAULT_PASSWORD")
+    password = getpass.getpass("设置/输入金库密码（本地加密，不上传）: ")
+    if not password:
+        raise ValueError("金库密码不能为空")
+    if not path.exists():
+        again = getpass.getpass("再次输入金库密码确认: ")
+        if again != password:
+            raise ValueError("两次输入的金库密码不一致，未保存")
+    return password
 
 
 def _setup(offers, args, input_fn=input) -> int:
@@ -301,8 +440,7 @@ def _setup(offers, args, input_fn=input) -> int:
         from .vault import add_entry, default_vault_path, load_vault
 
         path = Path(args.vault_path) if args.vault_path else default_vault_path()
-        password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass(
-            "设置/输入金库密码（本地加密，不上传）: ")
+        password = _vault_password(path, non_interactive=args.non_interactive)
         existing = {e["name"] for e in load_vault(path, password)}
         for oid in owned:
             o = by_id[oid]
@@ -322,10 +460,15 @@ def _setup(offers, args, input_fn=input) -> int:
                 "health_url": health_url,
                 "health_auth": o.get("health_check", {}).get("auth", "")})
         print(f"已领 {len(owned)} 条已入金库 {path}（加密本地存储）。")
+    _save_config(args.vault_path, has, owned)
     Path(args.links_out).write_text(setup_links(offers, owned), encoding="utf-8")
     print(f"每日任务直达清单已生成: {args.links_out}")
     print(f"绑定条件: {','.join(sorted(has)) or '未填'} · 极致白嫖模式当前 {len(pure_offers(offers))} 条")
-    print(build_plan(offers, owned=set(owned), has_bindings=has or None, pure=True))
+    # Explicit bindings (possibly empty) when the user answered; only an
+    # untouched non-interactive run with no --has means "no filter".
+    answered = bool(has) or not args.non_interactive or bool(args.has)
+    print(build_plan(offers, owned=set(owned),
+                     has_bindings=has if answered else None, pure=True))
     print("之后每天一下: freebie-radar today（签到/保活/抢额度一页直达）")
     return 0
 
@@ -338,7 +481,7 @@ def _vault(args) -> int:
     from .vault import add_entry, default_vault_path, expiring_entries, load_vault, mask
 
     path = Path(args.path) if args.path else default_vault_path()
-    password = os.environ.get("FREEBIE_VAULT_PASSWORD") or getpass.getpass("Vault password: ")
+    password = _vault_password(path)
     if args.vault_command == "add":
         secret = os.environ.get("FREEBIE_VAULT_SECRET") or getpass.getpass("Secret (API key): ")
         entry = {"name": args.name, "offer_id": args.offer_id, "secret": secret,
@@ -352,10 +495,12 @@ def _vault(args) -> int:
         if not entries:
             print("Vault is empty.")
         for e in entries:
-            print(f"{e['name']} [{e.get('offer_id','')}] {mask(e['secret'])} "
+            print(f"{e.get('name','?')} [{e.get('offer_id','')}] {mask(e.get('secret',''))} "
                   f"allowance={e.get('allowance','')} expiry={e.get('expiry','') or '-'} "
                   f"keepalive_by={e.get('keepalive_by','') or '-'}")
     elif args.vault_command == "expiry":
+        if args.within < 0:
+            raise ValueError("--within 不能为负数")
         rows = expiring_entries(load_vault(path, password), within_days=args.within)
         if not rows:
             print(f"Nothing due within {args.within} days.")
@@ -365,11 +510,4 @@ def _vault(args) -> int:
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except FileNotFoundError as exc:
-        print(f"找不到文件: {exc.filename}。检查 --data 路径，或先在仓库根目录运行。", file=sys.stderr)
-        sys.exit(2)
-    except ValueError as exc:
-        print(f"数据/参数有误: {exc}", file=sys.stderr)
-        sys.exit(2)
+    sys.exit(main())
