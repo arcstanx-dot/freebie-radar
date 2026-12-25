@@ -20,7 +20,7 @@ def offers():
 
 
 def test_keepalive_grab_schema(offers):
-    assert len(offers) == 40
+    assert len(offers) == 91
     assert all(o["keepalive"]["kind"] in VALID_KEEPALIVE for o in offers)
     assert all(o["grab"]["kind"] in VALID_GRAB for o in offers)
     by_id = {o["id"]: o for o in offers}
@@ -41,12 +41,16 @@ def test_today_tasks_and_report(offers):
     entries = [{"name": "Qdrant Cloud Free", "offer_id": "qdrant", "secret": "x",
                 "keepalive_by": "2026-12-18", "expiry": ""}]
     t = today_tasks(offers, entries, today=TODAY)
-    assert [o["id"] for o in t["checkin"]] == ["manus"]
-    assert {o["id"] for o in t["periodic"]} >= {"supabase", "qdrant", "mongodb-atlas"}
+    # Owned set known (qdrant): today tasks are personal, not the full list.
+    assert t["checkin"] == []
+    assert [o["id"] for o in t["periodic"]] == ["qdrant"]
+    discovery = today_tasks(offers, None, today=TODAY)
+    assert [o["id"] for o in discovery["checkin"]] == ["manus", "poe-free"]
+    assert {o["id"] for o in discovery["periodic"]} >= {"supabase", "qdrant", "mongodb-atlas"}
     assert t["vault_due"][0]["days_left"] == 1
     assert {o["id"] for o in t["grabs"]} >= {"tencent-tokenhub", "modelscope-amd"}
     report = today_report(offers, entries, today=TODAY)
-    for marker in ("今日雷达", "今日签到", "周期保活", "抢额度窗口", "https://manus.im",
+    for marker in ("今日雷达", "今日签到", "周期保活", "抢额度窗口", "Qdrant",
                    "不自动登录"):
         assert marker in report
     diary = diary_report(offers, [], today=TODAY)
@@ -84,9 +88,10 @@ def test_keepalive_official_api_only(offers):
     assert "sekret-key" not in json.dumps(result)  # secret never in report
     dry = run_keepalive(entries, offers, dry_run=True)
     assert dry["checked"][0]["ok"] is None
-    with pytest.raises(ValueError):
-        run_keepalive([{"name": "Bad", "offer_id": "", "secret": "x",
-                        "health_url": "http://evil.example.com/x"}], offers)
+    # One bad entry fails alone; it must not abort the whole run.
+    bad = run_keepalive([{"name": "Bad", "offer_id": "", "secret": "x",
+                          "health_url": "http://evil.example.com/x"}], offers)
+    assert bad["checked"][0]["ok"] is False
 
 
 def test_pure_mode(offers):
@@ -126,7 +131,7 @@ def test_api_today_pure_validation(offers):
     assert handle_api("/api/offers", {"pure": ["maybe"]}, offers)[0] == 400
     assert handle_api("/api/today", {"within": ["9999"]}, offers)[0] == 400
     status, payload = handle_api("/api/stats", {}, offers, today=TODAY)
-    assert payload["pure"] > 0 and payload["checkin"] == 1
+    assert payload["pure"] > 0 and payload["checkin"] == 2
 
 
 def test_dashboard_radar_live():
