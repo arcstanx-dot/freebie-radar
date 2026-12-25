@@ -23,15 +23,36 @@ jobs:
         run: |
           pip install pytest
           python -m pytest tests -q
+      # Snapshot + event log persist across days via cache, so the diff
+      # is yesterday-vs-today (diffing data/offers.json against itself
+      # would always report "no changes").
+      - name: Restore previous snapshot and events
+        uses: actions/cache@v4
+        with:
+          path: |
+            snapshot.json
+            events.jsonl
+          key: radar-state-${{ github.run_id }}
+          restore-keys: |
+            radar-state-
       - name: Link, deadline and diff report
         id: report
         continue-on-error: true
-        run: freebie-radar update --snapshot data/offers.json --report update-report.md --events events.jsonl
-      - name: Generate radar diary
         run: |
-          freebie-radar diary --events events.jsonl --out "diary-$(date -u +%F).md"
-          freebie-radar today --no-vault --out "today-$(date -u +%F).md"
-          freebie-radar expiring --within 7 > expiring-7d.txt || true
+          if [ -f snapshot.json ]; then
+            freebie-radar update --snapshot snapshot.json --write-snapshot snapshot.json --report update-report.md --events events.jsonl
+          else
+            freebie-radar update --write-snapshot snapshot.json --report update-report.md
+          fi
+      - name: Generate radar diary
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          freebie-radar diary --events events.jsonl --out "diary-$(date +%F).md"
+          freebie-radar today --no-vault --out "today-$(date +%F).md"
+          # Only real deadline lines count; the "nothing expiring" line
+          # must not make the file non-empty and open an issue daily.
+          freebie-radar expiring --within 7 | grep -E 'deadline [0-9-]+ \([0-9]+ days left\)' > expiring-7d.txt || true
       - name: Upload report and diary
         uses: actions/upload-artifact@v4
         with:
