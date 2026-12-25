@@ -1,1060 +1,2400 @@
 {
-  "note": "Seed data distilled from research notes dated 2026-12-07/08. Amounts are as documented then; always re-check the official page before claiming. status: verified = documented from official/claimed source, conditional = eligibility-gated, unverified = secondary source only.",
+  "note": "Seed data distilled from research notes dated 2026-12-07/08, expanded 2026-12-17 with official-page-verified candidates (dead/cancelled offers dropped). Amounts as documented on verified_date; always re-check the official page before claiming. status: verified = documented from official/claimed source, conditional = eligibility-gated, unverified = secondary source only.",
   "offers": [
     {
       "allowance": "$200 credit, no expiry (as documented 2026-12-08)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "deepgram",
-      "name": "Deepgram",
-      "notes": "Speech-to-text API credit.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://deepgram.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "none known"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Deepgram",
+      "notes": "Speech-to-text API credit.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://deepgram.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "$100 credit",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "you-com",
-      "name": "You.com API",
-      "notes": "Search API credit.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://you.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "credit expiry applies per account"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "You.com API",
+      "notes": "Search API credit.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://you.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "$50 credit",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "assemblyai",
-      "name": "AssemblyAI",
-      "notes": "Speech AI API credit.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.assemblyai.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "none known"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "AssemblyAI",
+      "notes": "Speech AI API credit.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.assemblyai.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "200M free tokens per model, 3 RPM",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "voyage-ai",
-      "name": "Voyage AI",
-      "notes": "Embedding/rerank models.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.voyageai.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "rate limit applies"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Voyage AI",
+      "notes": "Embedding/rerank models.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.voyageai.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "100,000 free searches/month",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "keenable",
-      "name": "Keenable",
-      "notes": "Search API.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://keenable.ai",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Keenable",
+      "notes": "Search API.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://keenable.ai",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "1,000 calls/month trial tier",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "evaluation use only",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "cohere-trial",
-      "name": "Cohere Trial",
-      "notes": "Trial/non-production terms.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://cohere.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Cohere Trial",
+      "notes": "Trial/non-production terms.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://cohere.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free tier on Flash-class models; per-project daily limits shown in AI Studio",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "Google account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "gemini-api",
-      "name": "Google Gemini API (AI Studio)",
-      "notes": "Free-tier prompts may be used to improve Google products outside EEA/CH/UK; do not send sensitive data.",
-      "region": "supported regions",
-      "status": "verified",
-      "url": "https://aistudio.google.com",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "google"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "limits are per project, not per key"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Google Gemini API (AI Studio)",
+      "notes": "Free-tier prompts may be used to improve Google products outside EEA/CH/UK; do not send sensitive data.",
+      "region": "supported regions",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://aistudio.google.com",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "Rotating $0/token :free models, 20 req/min, 50 req/day (1,000/day after $10 credits bought)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "openrouter-free",
-      "name": "OpenRouter :free models",
-      "notes": "Check per-model data policy; free endpoints may log prompts.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://openrouter.ai",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "models rotate/disappear"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "OpenRouter :free models",
+      "notes": "Check per-model data policy; free endpoints may log prompts.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://openrouter.ai",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "Free plan per-model limits (chat models 10 req/min, 100 req/day, 200k tokens/day as of 2026-12-15)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "groq",
-      "name": "Groq",
-      "notes": "Model list changes; check console.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://console.groq.com",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "token/min caps apply"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Groq",
+      "notes": "Model list changes; check console.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://console.groq.com",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "Hosted models free for prototyping, rate-limited (up to ~40 req/min, no credits)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "developer account; phone verification may apply",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "nvidia-nim",
-      "name": "NVIDIA build.nvidia.com (NIM)",
-      "notes": "Production use needs AI Enterprise licence.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://build.nvidia.com",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "email",
-        "phone"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "prototyping only"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "NVIDIA build.nvidia.com (NIM)",
+      "notes": "Production use needs AI Enterprise licence.",
+      "region": "global",
+      "requires": [
+        "email",
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://build.nvidia.com",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "Free Flash models (GLM-4.7-Flash text, GLM-4.6V-Flash vision, CogView/CogVideoX-Flash) per official pricing docs",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-api",
       "deadline": null,
       "eligibility": "mainland account verification likely",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "zhipu-flash",
-      "name": "智谱 GLM Flash",
-      "notes": "Check model ID pricing before swapping models.",
-      "region": "China",
-      "status": "verified",
-      "url": "https://open.bigmodel.cn",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "phone",
-        "real-name"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "429 rate limits apply"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
-    },
-    {
-      "allowance": "1M tokens per language/multimodal model, valid 1 year from claim; activity ends 2026-12-31",
-      "card_required": false,
-      "category": "ai-api",
-      "deadline": "2026-12-31",
-      "eligibility": "Tencent Cloud account / real-name likely",
-      "id": "tencent-tokenhub",
-      "name": "腾讯 TokenHub",
-      "notes": "Whether unused quota survives activity end is unclear officially.",
+      "name": "智谱 GLM Flash",
+      "notes": "Check model ID pricing before swapping models.",
       "region": "China",
-      "status": "verified",
-      "url": "https://cloud.tencent.com",
-      "verified_date": "2026-12-17",
       "requires": [
         "phone",
         "real-name"
       ],
+      "status": "verified",
+      "url": "https://open.bigmodel.cn",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "1M tokens per language/multimodal model, valid 1 year from claim; activity ends 2026-12-31",
+      "card_required": false,
       "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": "2026-12-31",
+      "eligibility": "Tencent Cloud account / real-name likely",
+      "grab": {
+        "kind": "limited-time",
+        "window": "活动截止 2026-12-31，领取后额度有效期 1 年（未用额度活动后是否保留官方未明确）"
+      },
+      "id": "tencent-tokenhub",
       "keepalive": {
         "kind": "expiry-only",
         "note": "activity ends 2026-12-31"
       },
-      "grab": {
-        "kind": "limited-time",
-        "window": "活动截止 2026-12-31，领取后额度有效期 1 年（未用额度活动后是否保留官方未明确）"
-      }
+      "name": "腾讯 TokenHub",
+      "notes": "Whether unused quota survives activity end is unclear officially.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://cloud.tencent.com",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "100 hours AMD GPU Notebook for new AMD developer program registrants; free GPU notebook tiers also documented",
       "card_required": false,
+      "card_requirement": "unknown",
       "category": "ai-compute",
       "deadline": "2026-12-31",
       "eligibility": "new AMD developer program registration; phone binding; Aliyun account linking",
+      "grab": {
+        "kind": "limited-time",
+        "window": "报名截止 2026-12-31 23:59；限新注册 AMD 开发者计划用户"
+      },
       "id": "modelscope-amd",
-      "name": "魔搭 ModelScope AMD GPU",
-      "notes": "ROCm ecosystem; CUDA-only workloads may not run.",
-      "region": "China",
-      "status": "conditional",
-      "url": "https://modelscope.cn/events/247",
-      "verified_date": "2026-12-15",
-      "requires": [
-        "phone"
-      ],
-      "card_requirement": "unknown",
       "keepalive": {
         "kind": "expiry-only",
         "note": "idle auto-shutdown applies"
       },
-      "grab": {
-        "kind": "limited-time",
-        "window": "报名截止 2026-12-31 23:59；限新注册 AMD 开发者计划用户"
-      }
+      "name": "魔搭 ModelScope AMD GPU",
+      "notes": "ROCm ecosystem; CUDA-only workloads may not run.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "conditional",
+      "url": "https://modelscope.cn/events/247",
+      "verified_date": "2026-12-15"
     },
     {
       "allowance": "1,000 new-user credits + 300 daily credits",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-agent",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "manus",
-      "name": "Manus",
-      "notes": "AI agent product credits.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://manus.im",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "google"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "daily-checkin",
         "note": "daily credits need daily check-in"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Manus",
+      "notes": "AI agent product credits.",
+      "region": "global",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://manus.im",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "400 credits",
       "card_required": false,
+      "card_requirement": "none",
       "category": "ai-agent",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "gamma",
-      "name": "Gamma",
-      "notes": "AI presentation credits.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://gamma.app",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "none known"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Gamma",
+      "notes": "AI presentation credits.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://gamma.app",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "12 months free for verified students (Pro in US, Plus in 140+ markets)",
       "card_required": true,
+      "card_requirement": "card-required",
       "category": "ai-subscription",
       "deadline": "2026-12-31",
       "eligibility": "college student 18+, SheerID verification, personal Google account",
+      "grab": {
+        "kind": "limited-time",
+        "window": "申请截止 2026-12-31；12 个月后自动收费需提前取消"
+      },
       "id": "google-ai-student",
-      "name": "Google AI Pro/Plus Student",
-      "notes": "Payment method required at sign-up. VPN does not create eligibility.",
-      "region": "eligible student markets; China not listed",
-      "status": "conditional",
-      "url": "https://gemini.google/students",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "google",
-        "student"
-      ],
-      "card_requirement": "card-required",
       "keepalive": {
         "kind": "expiry-only",
         "note": "auto-charges after month 12 unless cancelled"
       },
-      "grab": {
-        "kind": "limited-time",
-        "window": "申请截止 2026-12-31；12 个月后自动收费需提前取消"
-      }
+      "name": "Google AI Pro/Plus Student",
+      "notes": "Payment method required at sign-up. VPN does not create eligibility.",
+      "region": "eligible student markets; China not listed",
+      "requires": [
+        "google",
+        "student"
+      ],
+      "status": "conditional",
+      "url": "https://gemini.google/students",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "6 months Claude Ultra for qualifying OSS maintainers",
       "card_required": false,
+      "card_requirement": "unknown",
       "category": "ai-subscription",
       "deadline": null,
       "eligibility": "high-bar OSS maintainer criteria; GitHub account 2+ years",
+      "grab": {
+        "kind": "limited-quota",
+        "window": "滚动审核、名额上限；礼品码 90 天内激活"
+      },
       "id": "claude-oss",
-      "name": "Claude for Open Source",
-      "notes": "Rolling review, capped recipients, discretionary.",
-      "region": "global (availability varies)",
-      "status": "conditional",
-      "url": "https://www.anthropic.com/claude-for-oss-terms",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "unknown",
       "keepalive": {
         "kind": "expiry-only",
         "note": "activate within 90 days of gift code"
       },
-      "grab": {
-        "kind": "limited-quota",
-        "window": "滚动审核、名额上限；礼品码 90 天内激活"
-      }
+      "name": "Claude for Open Source",
+      "notes": "Rolling review, capped recipients, discretionary.",
+      "region": "global (availability varies)",
+      "requires": [
+        "github"
+      ],
+      "status": "conditional",
+      "url": "https://www.anthropic.com/claude-for-oss-terms",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "Copilot Student, GitHub Pro, Codespaces, partner credits (rotates)",
       "card_required": false,
+      "card_requirement": "unknown",
       "category": "devtools",
       "deadline": null,
       "eligibility": "verified student 13+, academic email or documents",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "github-student-pack",
-      "name": "GitHub Student Developer Pack",
-      "notes": "Some partners ask for a card on their own site.",
-      "region": "global",
-      "status": "conditional",
-      "url": "https://education.github.com/pack",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "github",
-        "student"
-      ],
-      "card_requirement": "unknown",
       "keepalive": {
         "kind": "expiry-only",
         "note": "while verified student"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "GitHub Student Developer Pack",
+      "notes": "Some partners ask for a card on their own site.",
+      "region": "global",
+      "requires": [
+        "github",
+        "student"
+      ],
+      "status": "conditional",
+      "url": "https://education.github.com/pack",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "2,000 completions/month + limited AI credits, auto model selection",
       "card_required": false,
+      "card_requirement": "none",
       "category": "devtools",
       "deadline": null,
       "eligibility": "GitHub account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "copilot-free",
-      "name": "GitHub Copilot Free",
-      "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://github.com/features/copilot",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "GitHub Copilot Free",
+      "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://github.com/features/copilot",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "50 credits/month free tier",
       "card_required": false,
+      "card_requirement": "none",
       "category": "devtools",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "kiro-free",
-      "name": "Kiro Free",
-      "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://kiro.dev",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Kiro Free",
+      "notes": "Re-verified 2026-12-17 against official/vendor pages via search.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://kiro.dev",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "SHUTTING DOWN: read-only since 2026-11-11, winds down 2026-12-31 (was 15 tasks/day)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "devtools",
       "deadline": "2026-12-31",
       "eligibility": "Google account",
+      "grab": {
+        "kind": "none",
+        "window": "服务 2026-12-31 关停，非抢额度"
+      },
       "id": "jules",
-      "name": "Google Jules",
-      "notes": "Google announced wind-down 2026-10-29; do not plan new work on Jules.",
-      "region": "supported regions",
-      "status": "verified",
-      "url": "https://jules.google",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "google",
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "daily reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": "服务 2026-12-31 关停，非抢额度"
-      }
+      "name": "Google Jules",
+      "notes": "Google announced wind-down 2026-10-29; do not plan new work on Jules.",
+      "region": "supported regions",
+      "requires": [
+        "google",
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://jules.google",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "100,000 requests/day; Pages, D1, KV free tiers; Workers AI 10,000 Neurons/day",
       "card_required": false,
+      "card_requirement": "unknown",
       "category": "cloud",
       "deadline": null,
       "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "cloudflare-workers",
-      "name": "Cloudflare Workers Free",
-      "notes": "R2 activation may require payment method in some flows.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://dash.cloudflare.com",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "unknown",
       "keepalive": {
         "kind": "none",
         "note": "daily reset 00:00 UTC; hard caps, no surprise bill on free plan"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Cloudflare Workers Free",
+      "notes": "R2 activation may require payment method in some flows.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://dash.cloudflare.com",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "Ampere A1 total 2 OCPU + 12 GB RAM, 2 AMD micro VMs, 200 GB block storage; $300 trial/30 days",
       "card_required": true,
+      "card_requirement": "card-required",
       "category": "cloud",
       "deadline": null,
       "eligibility": "phone + credit card verification; one free account per person",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "oracle-always-free",
-      "name": "Oracle Cloud Always Free",
-      "notes": "Ignore old guides claiming 4 OCPU/24 GB and no card.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.oracle.com/cloud/free/",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "email",
-        "bank-card"
-      ],
-      "card_requirement": "card-required",
       "keepalive": {
         "kind": "weekly-ping",
         "note": "idle instances may be reclaimed; home region is permanent"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Oracle Cloud Always Free",
+      "notes": "Ignore old guides claiming 4 OCPU/24 GB and no card.",
+      "region": "global",
+      "requires": [
+        "email",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://www.oracle.com/cloud/free/",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "$300 welcome credit / 90 days for new customers + Always Free tier (e2-micro in select regions)",
       "card_required": true,
+      "card_requirement": "card-required",
       "category": "cloud",
       "deadline": null,
       "eligibility": "new billing customer",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "gcp-trial",
-      "name": "Google Cloud Trial",
-      "notes": "Card/payment method required.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://cloud.google.com/free",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "google",
-        "bank-card"
-      ],
-      "card_requirement": "card-required",
       "keepalive": {
         "kind": "expiry-only",
         "note": "trial billing account closes if not upgraded"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Google Cloud Trial",
+      "notes": "Card/payment method required.",
+      "region": "global",
+      "requires": [
+        "google",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://cloud.google.com/free",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "$100/12 months, renewable while student",
       "card_required": false,
+      "card_requirement": "none",
       "category": "cloud",
       "deadline": null,
       "eligibility": "student 18+, accredited institution, school email/ID",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "azure-student",
-      "name": "Azure for Students",
-      "notes": "No card required per Dec 2026 research.",
-      "region": "global",
-      "status": "conditional",
-      "url": "https://azure.microsoft.com/free/students/",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "email",
-        "student"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "renew yearly while student"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Azure for Students",
+      "notes": "No card required per Dec 2026 research.",
+      "region": "global",
+      "requires": [
+        "email",
+        "student"
+      ],
+      "status": "conditional",
+      "url": "https://azure.microsoft.com/free/students/",
+      "verified_date": "2026-12-07"
     },
     {
       "allowance": "750 free hours/month, 512 MB",
       "card_required": false,
+      "card_requirement": "none",
       "category": "cloud",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "render",
-      "name": "Render Free",
-      "notes": "Web service hosting.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://render.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "sleeps after 15 min idle"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Render Free",
+      "notes": "Web service hosting.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://render.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "$5 trial, then Free $5/month (as documented 2026-12-08)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "cloud",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "railway",
-      "name": "Railway",
-      "notes": "Check current plan terms before relying on it.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://railway.app",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly credit reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Railway",
+      "notes": "Check current plan terms before relying on it.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://railway.app",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "$5/month credit",
       "card_required": false,
+      "card_requirement": "none",
       "category": "cloud",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "apify",
-      "name": "Apify",
-      "notes": "Web scraping/automation platform.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://apify.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "monthly reset"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Apify",
+      "notes": "Web scraping/automation platform.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://apify.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "500 MB database, 1 GB storage, 5 GB bandwidth, 2 active projects",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "supabase",
-      "name": "Supabase Free",
-      "notes": "Postgres + auth + storage.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://supabase.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "weekly-ping",
         "note": "pauses after 1 week inactivity"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Supabase Free",
+      "notes": "Postgres + auth + storage.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://supabase.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Postgres free: 100 projects, 1 GB/project, 100 CU-hours/project/month, scale-to-zero, no card",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "neon",
-      "name": "Neon Free",
-      "notes": "No card per Dec 2026 research.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://neon.tech",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "compute-hour caps apply"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Neon Free",
+      "notes": "No card per Dec 2026 research.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://neon.tech",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "libSQL/SQLite free: 100 DBs, 5 GB, 500M rows read/month, no card",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "turso",
-      "name": "Turso Free",
-      "notes": "Acquired by Supabase Oct 2026; terms may change.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://turso.tech",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "unknown",
         "note": "archived after idle period per docs summary"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Turso Free",
+      "notes": "Acquired by Supabase Oct 2026; terms may change.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://turso.tech",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "512 MB free cluster",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "mongodb-atlas",
-      "name": "MongoDB Atlas Free",
-      "notes": "Document database.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.mongodb.com/atlas",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "monthly-login",
         "note": "auto-pauses after 30 days idle"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "MongoDB Atlas Free",
+      "notes": "Document database.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.mongodb.com/atlas",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free project tier",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "appwrite",
-      "name": "Appwrite Cloud Free",
-      "notes": "Backend-as-a-service.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://cloud.appwrite.io",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "weekly-ping",
         "note": "pauses after 1 week idle"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Appwrite Cloud Free",
+      "notes": "Backend-as-a-service.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://cloud.appwrite.io",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free vector database cluster",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
-      "id": "qdrant",
-      "name": "Qdrant Cloud Free",
-      "notes": "Vector search.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://cloud.qdrant.io",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
-      "keepalive": {
-        "kind": "weekly-ping",
-        "note": "idle suspension applies; periodic lightweight API read resets timer"
-      },
       "grab": {
         "kind": "none",
         "window": ""
       },
       "health_check": {
-        "method": "GET",
-        "url_template": "https://{cluster}.cloud.qdrant.io/collections",
         "auth": "api-key",
-        "note": "官方 REST API 轻量读 collections；{cluster} 换成你自己的集群主机名，金库里填完整 health_url"
-      }
+        "method": "GET",
+        "note": "官方 REST API 轻量读 collections；{cluster} 换成你自己的集群主机名，金库里填完整 health_url",
+        "url_template": "https://{cluster}.cloud.qdrant.io/collections"
+      },
+      "id": "qdrant",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "idle suspension applies; periodic lightweight API read resets timer"
+      },
+      "name": "Qdrant Cloud Free",
+      "notes": "Vector search.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://cloud.qdrant.io",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Starter Free tier",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "pinecone",
-      "name": "Pinecone Starter",
-      "notes": "Vector database.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.pinecone.io",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "none",
         "note": "none known"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Pinecone Starter",
+      "notes": "Vector database.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.pinecone.io",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free Redis instance",
       "card_required": false,
+      "card_requirement": "none",
       "category": "database",
       "deadline": null,
       "eligibility": "new account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "upstash",
-      "name": "Upstash Free",
-      "notes": "Serverless Redis/Kafka.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://upstash.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "monthly-login",
         "note": "archived after ~30 days idle"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "Upstash Free",
+      "notes": "Serverless Redis/Kafka.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://upstash.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free subdomain for developers via GitHub PR",
       "card_required": false,
+      "card_requirement": "none",
       "category": "domain",
       "deadline": null,
       "eligibility": "GitHub account; non-commercial use; real site required",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "is-a-dev",
-      "name": "is-a.dev",
-      "notes": "Placeholder sites get rejected; resale/hoarding not allowed.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://is-a.dev",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "maintainers may reclaim unused/abusive names"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "is-a.dev",
+      "notes": "Placeholder sites get rejected; resale/hoarding not allowed.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://is-a.dev",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free dynamic DNS subdomains (sign in with Google/GitHub)",
       "card_required": false,
+      "card_requirement": "none",
       "category": "domain",
       "deadline": null,
       "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "duckdns",
-      "name": "DuckDNS",
-      "notes": "Dynamic DNS, not a registrable domain.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://www.duckdns.org",
-      "verified_date": "2026-12-17",
-      "requires": [
-        "github"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "keep DNS updated"
       },
-      "grab": {
-        "kind": "none",
-        "window": ""
-      }
+      "name": "DuckDNS",
+      "notes": "Dynamic DNS, not a registrable domain.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://www.duckdns.org",
+      "verified_date": "2026-12-17"
     },
     {
       "allowance": "One free game server per account; sleeps and auto-wakes",
       "card_required": false,
+      "card_requirement": "none",
       "category": "server",
       "deadline": null,
       "eligibility": "account signup; periodic panel check-in",
+      "grab": {
+        "kind": "unknown",
+        "window": "每账号一台免费服务器；面板签到周期以官方面板为准，未核实抢名额规则"
+      },
       "id": "enzonic",
-      "name": "Enzonic Free Server",
-      "notes": "Free tier limits apply; check current terms.",
-      "region": "global",
-      "status": "verified",
-      "url": "https://enzonic.com",
-      "verified_date": "2026-12-08",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "unknown",
         "note": "panel check-in required to keep the server"
       },
-      "grab": {
-        "kind": "unknown",
-        "window": "每账号一台免费服务器；面板签到周期以官方面板为准，未核实抢名额规则"
-      }
+      "name": "Enzonic Free Server",
+      "notes": "Free tier limits apply; check current terms.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://enzonic.com",
+      "verified_date": "2026-12-08"
     },
     {
       "allowance": "Free EUROCONTROL LearningZone training + exam; 5-year EASA-wide validity",
       "card_required": false,
+      "card_requirement": "none",
       "category": "certificate",
       "deadline": null,
       "eligibility": "register and pass exam yourself (40 questions, 30 to pass, retakes allowed)",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
       "id": "luxembourg-dac",
-      "name": "Luxembourg DAC A1/A3 Drone Certificate",
-      "notes": "Not a substitute for Chinese domestic drone rules. Take the exam yourself.",
-      "region": "EASA",
-      "status": "verified",
-      "url": "https://learningzone.eurocontrol.int",
-      "verified_date": "2026-12-07",
-      "requires": [
-        "email"
-      ],
-      "card_requirement": "none",
       "keepalive": {
         "kind": "expiry-only",
         "note": "5-year validity"
       },
+      "name": "Luxembourg DAC A1/A3 Drone Certificate",
+      "notes": "Not a substitute for Chinese domestic drone rules. Take the exam yourself.",
+      "region": "EASA",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://learningzone.eurocontrol.int",
+      "verified_date": "2026-12-07"
+    },
+    {
+      "allowance": "$5 promotional credit, expires 30 days after activation; no permanent free tier",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "new account; payment method required",
+      "grab": {
+        "kind": "limited-time",
+        "window": "$5 试用金激活后30天过期；需绑卡"
+      },
+      "id": "cerebras",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "$5 credit expires 30 days after activation"
+      },
+      "name": "Cerebras Inference API",
+      "notes": "Trial credit only; API pauses when credit ends, no auto-charge.",
+      "region": "global",
+      "requires": [
+        "email",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://www.cerebras.ai/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free Tier (no payment method on file): 20 requests/day/model, preview models",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "account signup",
       "grab": {
         "kind": "none",
         "window": ""
-      }
+      },
+      "id": "sambanova",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "SambaNova Cloud API",
+      "notes": "Preview models for evaluation, not production.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://docs.sambanova.ai/docs/en/models/rate-limits",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Several models free (e.g. bge-m3, SenseVoiceSmall); real-name users can claim ¥16 general coupon until 2026-12-31, valid 180 days",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": "2026-12-31",
+      "eligibility": "phone + real-name verification for coupon and some models",
+      "grab": {
+        "kind": "limited-time",
+        "window": "16元实名券领取截止 2026-12-31"
+      },
+      "id": "siliconflow",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "coupon valid 180 days"
+      },
+      "name": "SiliconFlow 硅基流动",
+      "notes": "Coupon via activity center after real-name verification.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://www.siliconflow.cn/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "New-user quota per model (typically 1M tokens/model, non-transferable), 90 days, Beijing region only",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "first-time activation; real-name required or quota not issued",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "aliyun-bailian",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "new-user quota valid 90 days"
+      },
+      "name": "阿里云百炼 Model Studio",
+      "notes": "After quota, billing switches to pay-as-you-go unless 'stop when free quota ends' is enabled.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://help.aliyun.com/zh/model-studio/new-free-quota",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "17 preset models x 1M tokens each on first activation, valid 3 months",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "first-time activation; platform real-name required",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "baidu-qianfan",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "free tokens valid 3 months"
+      },
+      "name": "百度千帆",
+      "notes": "Preset-model online inference only; batch inference not covered.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://cloud.baidu.com/doc/qianfan/s/Imi2rpirg",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "安心体验模式: 500K free tokens per model for new users; auto-pauses when used up, no charge",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "new account that never activated model service; real-name required",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "volcengine-ark",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "free tokens pause service when exhausted"
+      },
+      "name": "火山方舟",
+      "notes": "Must enable 安心体验 at activation; cannot enable later.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://ark.volcengine.com/region:cn-beijing/docs/free-tokens-only-mode",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "10,000 Neurons/day free (account-wide pool), resets 00:00 UTC",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-api",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "cloudflare-workers-ai",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Cloudflare Workers AI",
+      "notes": "Some newer models require Workers Paid.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "New customers: up to $200 credits; Free plan up to 6 months; 30+ always-free services",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "new AWS customer; most need no payment method, some asked to verify",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "aws-free-tier",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "Free plan max 6 months"
+      },
+      "name": "AWS Free Tier",
+      "notes": "Free plan ends at 6 months or credit exhaustion; resources pause at spend limit.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "conditional",
+      "url": "https://aws.amazon.com/start-here/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "$200 credit for 30 days; 20+ services free monthly for 12 months; 65+ always-free",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "new customer; phone + card identity verification ($1 hold)",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "azure-free",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "$200 credit valid 30 days"
+      },
+      "name": "Microsoft Azure Free Account",
+      "notes": "Must convert to pay-as-you-go after 30 days to keep free services.",
+      "region": "global",
+      "requires": [
+        "email",
+        "phone",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Personal ¥300 / enterprise ¥660 trial credit, valid 3 months; up to 4C8G personal",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "real-name + product-new user; once per account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "aliyun-ecs-trial",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "trial credit valid 3 months; data kept 1-15 days after"
+      },
+      "name": "阿里云 ECS 免费试用",
+      "notes": "Trial ECS cannot be used for ICP filing; resources released after expiry.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://free.aliyun.com/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Personal 2C2G 1 month; enterprise 2C4G 1 month; some specs 7 days daily-limited",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "real-name + product-new user; once per real-name identity",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "tencent-cvm-trial",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "fixed trial period, then destroyed"
+      },
+      "name": "腾讯云 CVM 免费试用",
+      "notes": "Instance stops at expiry and is destroyed if not renewed.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://cloud.tencent.com/act/pro/free",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "ECS free trial typically 1 month; one spec per user; daily quota released at 00:00",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "real-name + new user (V0); once per product",
+      "grab": {
+        "kind": "first-come-first-served",
+        "window": "每天0点开放领取，名额有限"
+      },
+      "id": "huawei-ecs-trial",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "trial typically 1 month"
+      },
+      "name": "华为云 ECS 免费试用",
+      "notes": "Region/spec fixed at claim time.",
+      "region": "China",
+      "requires": [
+        "phone",
+        "real-name"
+      ],
+      "status": "verified",
+      "url": "https://activity.huaweicloud.com/free_test/index.html",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Always free monthly: 100K vCPU-seconds + 200K GB-seconds + 100K HTTP requests",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "IBM Cloud account; card identity verification at signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "ibm-code-engine",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "IBM Cloud Code Engine",
+      "notes": "Overage billed automatically, no hard cap; scale-to-zero apps cost nothing idle.",
+      "region": "global",
+      "requires": [
+        "email",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://cloud.ibm.com/codeengine/overview",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "100 GB data transfer/mo, 1M function invocations/mo, 4h Active CPU/mo",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "personal / non-commercial use",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "vercel-hobby",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Vercel Hobby",
+      "notes": "Over limit: features pause until rolling window resets (~30 days). Avoid Pro trial upsell at signup.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://vercel.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "300 credits/month hard cap (deploys, compute, bandwidth); $0 forever",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "netlify-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Netlify Free",
+      "notes": "Credits exhausted: projects pause until next cycle; never charged.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.netlify.com/pricing/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "2 services + 2 jobs + 1 database, up to $20/mo cloud resources, always on",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "valid payment method required to prevent abuse",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "northflank-sandbox",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Northflank Sandbox",
+      "notes": "No sleeping; BYOC cluster option bills underlying cloud separately.",
+      "region": "global",
+      "requires": [
+        "email",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://northflank.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "1 web app, 100 CPU-seconds/day, 512 MB storage, free SSL",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "cloud",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "pythonanywhere",
+      "keepalive": {
+        "kind": "monthly-login",
+        "note": "free web app expires monthly; click renew after login"
+      },
+      "name": "PythonAnywhere Beginner",
+      "notes": "Outbound internet whitelist only; no SSH/custom domain.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.pythonanywhere.com/pricing/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Spark: 1 GiB storage, 50K reads/day, 20K writes/day, 10 GiB egress/mo",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "Google account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "firebase-firestore",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Firebase Firestore",
+      "notes": "Quota resets midnight Pacific; over quota stops service, no charge on Spark.",
+      "region": "global",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://firebase.google.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Spark: 1 GB storage, 10 GB download/mo, 100 concurrent connections",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "Google account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "firebase-rtdb",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Firebase Realtime Database",
+      "notes": "One database per project on Spark.",
+      "region": "global",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://firebase.google.com/docs/database/usage/billing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Always Free: 25 GB storage, 25 WCU + 25 RCU provisioned capacity",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "AWS account; new Free plan max 6 months, long-term needs Paid plan (card)",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "aws-dynamodb",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "new-account Free plan max 6 months"
+      },
+      "name": "Amazon DynamoDB",
+      "notes": "Free capacity is provisioned mode only; on-demand requests are billed.",
+      "region": "global",
+      "requires": [
+        "email",
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://aws.amazon.com/free/serverless",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Workers Free: 5M rows read/day, 100K rows written/day, 5 GB total storage",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "cloudflare-d1",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Cloudflare D1",
+      "notes": "Daily limits reset 00:00 UTC; over limit queries error until next day.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://developers.cloudflare.com/d1/platform/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Essentials Free: 30 MB database, 30 connections, 100 ops/sec",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "redis-cloud",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "idle deletion rule not documented on plan page"
+      },
+      "name": "Redis Cloud Free",
+      "notes": "No replication/HA; for learning and prototypes.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://redis.io/docs/latest/operate/rc/subscriptions/view-essentials-subscription/essentials-plan-details/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "First 5 instances per org: 5 GiB row + 5 GiB columnar storage, 50M RU/mo each",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "account signup; card only from 6th instance",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "tidb-starter",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "TiDB Cloud Starter",
+      "notes": "Over quota: new connections rejected until monthly reset.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://docs.tidb.io/tidbcloud/select-cluster-tier/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "0.5 GB database, 1 GB file storage, 1M function calls/mo",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "convex",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "idle deletion rule not documented"
+      },
+      "name": "Convex Free",
+      "notes": "Hard caps on Free; over limit errors, no auto-charge.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.convex.dev/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "2 instances per tenancy, 20 GB storage each, up to 30 concurrent sessions",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "Oracle Cloud account; phone + card identity verification",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "oracle-autonomous-db",
+      "keepalive": {
+        "kind": "weekly-ping",
+        "note": "auto-stops after 7 idle days; may be reclaimed after 90 days stopped"
+      },
+      "name": "Oracle Autonomous Database Always Free",
+      "notes": "Home region fixed at signup; no long-term backup.",
+      "region": "global",
+      "requires": [
+        "email",
+        "phone",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/autonomous-always-free.html",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Lite: 1 GB storage, 20 reads/sec, 10 writes/sec, 1 Lite instance per account",
+      "card_required": true,
+      "card_requirement": "card-required",
+      "category": "database",
+      "deadline": null,
+      "eligibility": "IBM Cloud account; card identity verification (~$1 hold)",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "ibm-cloudant",
+      "keepalive": {
+        "kind": "monthly-login",
+        "note": "Lite instance deleted after 30 days without development activity"
+      },
+      "name": "IBM Cloudant Lite",
+      "notes": "Evaluation use, no support.",
+      "region": "global",
+      "requires": [
+        "email",
+        "bank-card"
+      ],
+      "status": "verified",
+      "url": "https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-ibm-cloud-public",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free subdomain for individuals/non-profits who cannot pay NIC fees; manual review",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email; own nameservers required",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "eu-org",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "no fixed renewal published; policy reclaim possible"
+      },
+      "name": "EU.org",
+      "notes": "Not affiliated with the EU; review can be slow.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "conditional",
+      "url": "https://nic.eu.org/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free *.js.org subdomain via GitHub PR, CNAME to GitHub Pages or similar",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "GitHub account; site must be directly JavaScript-related, no placeholders",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "js-org",
+      "keepalive": {
+        "kind": "expiry-only",
+        "note": "removed if content stops qualifying"
+      },
+      "name": "JS.ORG",
+      "notes": "Personal pages/portfolios do not qualify.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "conditional",
+      "url": "https://github.com/js-org/js.org",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "5 free hostnames on shared registry domains; DDNS included",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "freedns-afraid",
+      "keepalive": {
+        "kind": "unknown",
+        "note": "long-undelegated domains may be disabled"
+      },
+      "name": "FreeDNS (afraid.org)",
+      "notes": "Subdomain sits under someone else's domain; dies if domain leaves registry.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://freedns.afraid.org/signup/features/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "1 hostname, 30 free domains to choose from, DDNS client",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email signup; no credit card",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "no-ip",
+      "keepalive": {
+        "kind": "monthly-login",
+        "note": "confirm hostname every 30 days or it is deleted"
+      },
+      "name": "No-IP Free",
+      "notes": "Redirects carry ads.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.noip.com/free",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free third-level domains (e.g. yourname.dynu.com), up to 4 hostnames",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "dynu",
+      "keepalive": {
+        "kind": "none",
+        "note": "free account never expires until user deletes it"
+      },
+      "name": "Dynu Free DDNS",
+      "notes": "No 30-day confirmation ritual.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.dynu.com/DynamicDNS",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free <owner>.github.io user site + project sites on public repos",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "GitHub account; free tier public repos only",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "github-pages",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "GitHub Pages",
+      "notes": "Static hosting bound to the subdomain.",
+      "region": "global",
+      "requires": [
+        "github"
+      ],
+      "status": "verified",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free *.gitlab.io domain with HTTPS; 1 GB limit on GitLab.com",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "GitLab account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "gitlab-pages",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "GitLab Pages",
+      "notes": "Static hosting bound to the subdomain.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://docs.gitlab.com/user/project/pages/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free *.pages.dev: 500 builds/mo, 100 projects, 20K files/site",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "cloudflare-pages",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Cloudflare Pages",
+      "notes": "Static hosting bound to the subdomain.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://developers.cloudflare.com/pages/platform/limits/",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Spark: 10 GB hosting storage, 360 MB/day transfer, *.web.app domain",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "Google account",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "firebase-hosting",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Firebase Hosting",
+      "notes": "Over transfer quota site may pause until reset.",
+      "region": "global",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://firebase.google.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "1 site on *.neocities.org with SSL, 1 GB storage, 200 GB bandwidth, no ads",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "domain",
+      "deadline": null,
+      "eligibility": "email signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "neocities",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Neocities Free",
+      "notes": "Custom domain/multi-site need Supporter $5/mo; file types restricted on free.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://neocities.org/supporter",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free chat with usage caps on uploads, images, voice, deep research",
+      "card_required": false,
+      "card_requirement": "unknown",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup; mainland China not a supported region",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "chatgpt-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "ChatGPT Free",
+      "notes": "Limits reset periodically.",
+      "region": "supported regions",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://chatgpt.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free tier with 5-hour + weekly usage limits, web search, Artifacts, up to 5 Projects",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup; mainland China not supported",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "claude-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Claude Free",
+      "notes": "No card for Free tier.",
+      "region": "supported regions",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://claude.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free chat/image/Deep Research with standard usage limits, 32K context",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "personal Google account; mainland China unavailable",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "gemini-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Google Gemini Free",
+      "notes": "Limits refresh on a cycle.",
+      "region": "supported regions",
+      "requires": [
+        "google"
+      ],
+      "status": "verified",
+      "url": "https://gemini.google.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free chat and web answers; sign-in optional, adds history/images/voice",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "no sign-in required to chat",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "microsoft-copilot",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Microsoft Copilot Free",
+      "notes": "Availability varies by region.",
+      "region": "supported regions",
+      "requires": [],
+      "status": "verified",
+      "url": "https://copilot.microsoft.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free cited search; 3 Pro Searches/day, 1 Research/month",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "perplexity-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Perplexity Free",
+      "notes": "Daily/monthly limits reset.",
+      "region": "global (availability varies)",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://www.perplexity.ai",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free chat with limited messages, web search and code sessions",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "mistral-lechat",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Mistral Le Chat Free",
+      "notes": "Renamed Mistral Vibe; chat.mistral.ai entry unchanged.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://mistral.ai/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free consumer chat with deep-thinking and web search; no paid consumer tier",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "deepseek-chat",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "DeepSeek Chat",
+      "notes": "API billed separately; beware impersonator paid sites.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://chat.deepseek.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free flagship-model chat, thinking, web search, Deep Research",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "qwen-chat",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Qwen Chat",
+      "notes": "International edition; domestic edition is 通义千问.",
+      "region": "global",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://chat.qwen.ai",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free tier chat; can ask without login, login syncs history",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "phone login for history",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "kimi-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Kimi Free",
+      "notes": "Free quota not publicly specified.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://www.kimi.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free tier: chat and web search; daily quotas for PPT/image/video",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "phone login",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "doubao",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "豆包 Doubao",
+      "notes": "Overseas edition is Dola.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://www.doubao.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free personal chat, web search, document reading, image generation",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "phone (+86/+852) or QQ/WeChat login",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "yuanbao",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "腾讯元宝",
+      "notes": "No personal paid tier.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://yuanbao.tencent.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free non-member chat with possible call limits",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "phone or WeChat login",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "chatglm",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "智谱清言",
+      "notes": "International edition at chat.z.ai.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://chatglm.cn",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free personal use since 2025-04: chat, image, writing, PPT",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "phone login",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "wenxin",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "百度文心",
+      "notes": "Commercial use needs Baidu authorization.",
+      "region": "China",
+      "requires": [
+        "phone"
+      ],
+      "status": "verified",
+      "url": "https://wenxin.baidu.com",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free tier: limited chat/agent requests and image generation",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup; mainland China unavailable",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "grok-free",
+      "keepalive": {
+        "kind": "none",
+        "note": "none known"
+      },
+      "name": "Grok Free",
+      "notes": "Exact free limits not published.",
+      "region": "supported regions",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://grok.com/pricing",
+      "verified_date": "2026-12-17"
+    },
+    {
+      "allowance": "Free daily compute points across many models/bots, reset every 24h",
+      "card_required": false,
+      "card_requirement": "none",
+      "category": "ai-subscription",
+      "deadline": null,
+      "eligibility": "account signup",
+      "grab": {
+        "kind": "none",
+        "window": ""
+      },
+      "id": "poe-free",
+      "keepalive": {
+        "kind": "daily-checkin",
+        "note": "daily points reset every 24h, no rollover"
+      },
+      "name": "Poe Free",
+      "notes": "Points do not roll over; premium models drain fast.",
+      "region": "global (availability varies)",
+      "requires": [
+        "email"
+      ],
+      "status": "verified",
+      "url": "https://poe.com",
+      "verified_date": "2026-12-17"
     }
   ],
   "updated": "2026-12-17",
